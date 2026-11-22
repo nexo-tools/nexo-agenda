@@ -128,7 +128,10 @@ class DemoSeeder extends Seeder
 
             if ($status === BookingStatus::Attended) {
                 // One voice per reviewer: two identical reviews side by side is
-                // the one thing that gives a seeded storefront away.
+                // the one thing that gives a seeded storefront away. Typed as an
+                // open map so the fallback below stays valid for an attended row
+                // added to the plan without its own review.
+                /** @var array<string, array{rating: int, comment: string}> $reviews */
                 $reviews = [
                     'Carla Núñez' => ['rating' => 5, 'comment' => 'Excelente atención, muy recomendable.'],
                     'Diego Torres' => ['rating' => 4, 'comment' => 'Puntuales y prolijos. El corte quedó igual al que pedí.'],
