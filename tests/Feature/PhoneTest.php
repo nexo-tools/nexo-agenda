@@ -292,6 +292,11 @@ it('reads the business WhatsApp with its country in onboarding, registration and
     ])->assertSessionHasNoErrors();
     expect($this->business->fresh()->whatsapp_phone)->toBe('+541122334455');
 
+    // An Argentine mobile saved without its 9 comes back to edit the way it is shown everywhere else.
+    $html = (string) $this->actingAs($owner)->get(route('settings.edit'))->getContent();
+    preg_match('/<input\b[^>]*name="whatsapp_phone"[^>]*>/', $html, $input);
+    expect($input[0] ?? '')->toContain('value="+54 9 11 2233-4455"');
+
     $this->actingAs($owner)->put(route('settings.update'), [
         'name' => $this->business->name, 'category' => $this->business->category, 'city' => $this->business->city,
         'whatsapp_phone' => '',

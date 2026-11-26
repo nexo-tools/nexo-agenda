@@ -188,7 +188,10 @@ final class Phone
             return ['country' => self::defaultCountry(), 'number' => $stored];
         }
 
+        // The same writing the owner sees everywhere else (present()), so an
+        // Argentine mobile saved without its 9 comes back with it.
         $util = PhoneNumberUtil::getInstance();
+        $number = self::asArgentineMobile($number);
         $region = (string) $util->getRegionCodeForNumber($number);
 
         return [
