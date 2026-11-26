@@ -116,3 +116,15 @@ it('shows the booking on its management page', function () {
 it('returns 404 for an invalid management token', function () {
     $this->get('/t/token-invalido')->assertNotFound();
 });
+
+it('names the day in the visitor language, without a Spanish «de» in English', function (string $lang, string $heading) {
+    // Usability pass, F3 2026-11-26: isoFormat('dddd D [de] MMMM') plus CSS
+    // capitalize showed «Monday 27 De July» to an English visitor.
+    $this->get("/barberia-test/reservar/{$this->service->id}/horarios?professional={$this->professional->id}&date=2026-07-27&lang={$lang}")
+        ->assertOk()
+        ->assertSee('data-day-heading>'.$heading.'</p>', false);
+})->with([
+    'es' => ['es', 'Lunes 27 de julio'],
+    'en' => ['en', 'Monday 27 July'],
+    'pt' => ['pt', 'Segunda-feira 27 de julho'],
+]);

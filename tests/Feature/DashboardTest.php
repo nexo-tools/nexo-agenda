@@ -133,3 +133,14 @@ it('rejects services or professionals from another business', function () {
         'client_name' => 'X',
     ])->assertSessionHasErrors('service_id');
 });
+
+it('heads the day with the locale\'s own long date, not a Spanish pattern', function (string $lang, string $heading) {
+    $this->actingAs($this->owner)
+        ->get('/app?date=2026-07-20&lang='.$lang)
+        ->assertOk()
+        ->assertSee('data-day-heading>'.$heading.'</p>', false);
+})->with([
+    'es' => ['es', 'Lunes 20 de julio 2026'],
+    'en' => ['en', 'Monday 20 July 2026'],
+    'pt' => ['pt', 'Segunda-feira 20 de julho 2026'],
+]);

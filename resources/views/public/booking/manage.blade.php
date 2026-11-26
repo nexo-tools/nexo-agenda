@@ -18,7 +18,7 @@
             </div>
             <div class="flex justify-between gap-4">
                 <dt class="text-muted">{{ __('Date') }}</dt>
-                <dd class="font-medium capitalize">{{ $local->isoFormat('dddd D [de] MMMM YYYY') }}</dd>
+                <dd class="font-medium" data-booking-date>{{ ucfirst($local->translatedFormat(__('app.date'))) }}</dd>
             </div>
             <div class="flex justify-between gap-4">
                 <dt class="text-muted">{{ __('Time') }}</dt>

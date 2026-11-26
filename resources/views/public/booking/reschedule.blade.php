@@ -39,7 +39,7 @@
         @endif
     </div>
 
-    <p class="mb-3 text-center font-medium capitalize">{{ $day->isoFormat('dddd D [de] MMMM') }}</p>
+    <p class="mb-3 text-center font-medium" data-day-heading>{{ ucfirst($day->translatedFormat(__('app.day'))) }}</p>
 
     @if ($slots->isEmpty())
         <p class="rounded-2xl border border-dashed border-line-strong p-6 text-center text-sm text-muted">

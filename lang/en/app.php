@@ -13,4 +13,7 @@ return [
 
     // Same idea without the time, for a day-only line.
     'date' => 'l j F Y',
+
+    // Day and month without the year, for the booking steps (F3 usability pass).
+    'day' => 'l j F',
 ];

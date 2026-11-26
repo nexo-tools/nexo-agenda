@@ -8,8 +8,8 @@
 
     <div class="mb-5 rounded-2xl bg-bg-subtle p-4 text-sm">
         <p class="font-semibold">{{ $service->name }}</p>
-        <p class="capitalize text-ink">
-            {{ $start->isoFormat('dddd D [de] MMMM') }} · {{ $start->format('H:i') }} · {{ $professional->name }}
+        <p class="text-ink" data-booking-when>
+            {{ ucfirst($start->translatedFormat(__('app.day'))) }} · {{ $start->format('H:i') }} · {{ $professional->name }}
         </p>
         @if ($service->price !== null)
             <p class="text-ink">${{ number_format((float) $service->price, 0, ',', '.') }}</p>

@@ -5,11 +5,11 @@
         <h1 class="text-2xl font-bold">{{ __('Clients') }}</h1>
         <div class="flex gap-2">
             <a href="{{ route('clients.export') }}"
-               class="rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary hover:bg-primary-subtle">
+               class="rounded-lg border border-primary px-3 py-2 text-sm font-medium text-link hover:bg-primary-subtle">
                 <x-icon name="download" /> {{ __('Clients CSV') }}
             </a>
             <a href="{{ route('bookings.export') }}"
-               class="rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary hover:bg-primary-subtle">
+               class="rounded-lg border border-primary px-3 py-2 text-sm font-medium text-link hover:bg-primary-subtle">
                 <x-icon name="download" /> {{ __('Appointments CSV') }}
             </a>
         </div>

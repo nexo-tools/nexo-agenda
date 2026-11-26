@@ -62,3 +62,11 @@ it('keeps every string translated in es and pt', function () {
 
     expect($result->exitCode())->toBe(0, 'Missing translations: '.$result->errorOutput());
 })->skip(fn () => Process::run('which node')->failed(), 'node not available');
+
+it('a mistyped or deleted business link answers its 404 in the visitor language', function () {
+    // SetLocale runs before route-model binding (bootstrap/app.php): the 404
+    // of a missing {business} used to be Spanish for everybody.
+    $this->get('/no-existe-este-negocio?lang=en')->assertNotFound()->assertSee('<html lang="en"', false);
+    $this->get('/no-existe-este-negocio', ['Accept-Language' => 'pt-BR,pt;q=0.9'])->assertNotFound()->assertSee('<html lang="pt"', false);
+    $this->get('/idiomas-test/reservar/999999?lang=en')->assertNotFound()->assertSee('<html lang="en"', false);
+});

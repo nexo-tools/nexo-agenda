@@ -130,6 +130,10 @@
     --color-primary-fg: var(--nexo-primary-fg);
     --color-primary-subtle: var(--nexo-primary-subtle);
     --color-primary-subtle-fg: var(--nexo-primary-subtle-fg);
+    /* Text links (H: usability F3). Views used text-link without the token,
+       so 13 links rendered in the body colour and did not look like links. */
+    --color-link: var(--nexo-link);
+    --color-link-hover: var(--nexo-link-hover);
     --color-ring: var(--nexo-ring);
     --color-success: var(--nexo-success);
     --color-success-fg: var(--nexo-success-fg);

@@ -37,7 +37,7 @@
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-medium" x-text="labels[d]"></span>
                             <button type="button" @click="add(d)"
-                                    class="nexo-btn nexo-btn--sm text-primary hover:bg-primary-subtle">
+                                    class="nexo-btn nexo-btn--sm text-link hover:bg-primary-subtle">
                                 + {{ __('Range') }}
                             </button>
                         </div>
@@ -83,7 +83,7 @@
             <form method="POST" action="{{ route('professionals.feed-token', $professional) }}"
                   x-data x-on:submit="if (! confirm(@js(__('Regenerate the link? The current one will stop working.')))) $event.preventDefault()">
                 @csrf
-                <button class="nexo-btn nexo-btn--sm text-primary hover:bg-primary-subtle">
+                <button class="nexo-btn nexo-btn--sm text-link hover:bg-primary-subtle">
                     {{ __('Regenerate') }}
                 </button>
             </form>

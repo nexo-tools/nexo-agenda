@@ -41,7 +41,7 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <a href="{{ route('professionals.edit', $professional) }}"
-                           class="nexo-btn nexo-btn--sm text-primary hover:bg-primary-subtle">
+                           class="nexo-btn nexo-btn--sm text-link hover:bg-primary-subtle">
                             {{ __('Schedule & details') }}
                         </a>
                         <form method="POST" action="{{ route('professionals.destroy', $professional) }}"

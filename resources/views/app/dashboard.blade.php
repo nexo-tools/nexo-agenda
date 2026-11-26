@@ -55,7 +55,10 @@
     </div>
 
     @if ($view === 'day')
-        <p class="mt-4 font-medium capitalize">{{ $day->isoFormat('dddd D [de] MMMM YYYY') }}</p>
+        {{-- The day in the locale's own pattern (app.date, the same as the mails),
+             first letter up. A fixed «[de]» and CSS capitalize gave «Monday 20 De
+             July 2026» in English (usability pass, F3 2026-11-26). --}}
+        <p class="mt-4 font-medium" data-day-heading>{{ ucfirst($day->translatedFormat(__('app.date'))) }}</p>
 
         @if ($professionals->isEmpty())
             <div class="mt-6 rounded-2xl border border-dashed border-line-strong p-8 text-center text-muted">

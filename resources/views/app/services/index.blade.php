@@ -32,7 +32,7 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <a href="{{ route('services.edit', $service) }}"
-                               class="nexo-btn nexo-btn--sm text-primary hover:bg-primary-subtle">
+                               class="nexo-btn nexo-btn--sm text-link hover:bg-primary-subtle">
                                 {{ __('Edit') }}
                             </a>
                             <form method="POST" action="{{ route('services.destroy', $service) }}"
