@@ -125,6 +125,7 @@ Route::middleware('auth')->group(function () {
         Route::post('settings/publish', [BusinessPublicationController::class, 'publish'])->name('settings.publish');
         Route::post('settings/unpublish', [BusinessPublicationController::class, 'unpublish'])->name('settings.unpublish');
         Route::delete('settings', [BusinessPublicationController::class, 'destroy'])->name('settings.destroy');
+        Route::get('settings/qr.svg', [BusinessPublicationController::class, 'qr'])->name('settings.qr');
         Route::get('clients', [ClientController::class, 'index'])->name('clients.index');
         Route::get('clients/detail', [ClientController::class, 'show'])->name('clients.show');
         Route::get('clients/export.csv', [ClientController::class, 'exportClients'])->name('clients.export');

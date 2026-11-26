@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\QrSvg;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -25,6 +27,19 @@ class BusinessPublicationController extends Controller
         $request->user()->business->unpublish();
 
         return back()->with('status', __('Your booking page is unpublished. Nobody else can see it or book; the appointments already booked stay as they are.'));
+    }
+
+    /**
+     * The page's QR as a file to print for the counter or a flyer
+     * (H-nexoagenda-15). An SVG scales to any size without blurring.
+     */
+    public function qr(Request $request, QrSvg $qr): Response
+    {
+        $business = $request->user()->business;
+
+        return response('<?xml version="1.0" encoding="UTF-8"?>'."\n".$qr->forUrl(url('/'.$business->slug), 600))
+            ->header('Content-Type', 'image/svg+xml')
+            ->header('Content-Disposition', 'attachment; filename="'.$business->slug.'-qr.svg"');
     }
 
     public function destroy(Request $request): RedirectResponse

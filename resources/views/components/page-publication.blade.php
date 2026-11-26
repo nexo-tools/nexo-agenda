@@ -26,9 +26,7 @@
 
         @if ($published)
             <p class="mt-2 text-sm text-muted">{{ __('Anyone with the link can see it and book.') }}</p>
-            <p class="mt-1 break-all text-sm">
-                <a href="{{ route('public.business', $business) }}" class="font-medium text-link hover:underline">{{ url('/'.$business->slug) }}</a>
-            </p>
+            <x-share-page :business="$business" class="mt-2" />
 
             <form method="POST" action="{{ route('settings.unpublish') }}" class="mt-3"
                   x-data x-on:submit="if (! confirm(@js(__('Unpublish your page? Nobody else will be able to see it or book. The appointments already booked stay as they are.')))) $event.preventDefault()">

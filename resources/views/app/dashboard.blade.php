@@ -4,9 +4,9 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <h1 class="text-2xl font-bold">{{ __('Schedule') }}</h1>
-            <a href="{{ route('public.business', $business) }}" class="text-sm text-brand-700 hover:underline dark:text-brand-400">
-                {{ url('/'.$business->slug) }}
-            </a>
+            @if ($business->isPublished())
+                <x-share-page :business="$business" class="mt-1" />
+            @endif
         </div>
         <div class="flex items-center gap-2">
             <x-button :href="route('frontdesk')" size="inline" variant="ghost">{{ __('Front desk mode') }}</x-button>
