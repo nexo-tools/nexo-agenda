@@ -88,3 +88,41 @@ it('opts a business in from settings', function () {
 
     expect($business->refresh()->in_directory)->toBeTrue();
 });
+
+// H-nexoagenda-09 (usability audit 2026-11-24): the empty directory told a
+// visitor who had set no filter that nothing matched "those filters".
+
+it('says the directory is empty, not that the filters failed, when nobody is listed yet', function () {
+    Business::query()->delete();
+
+    $html = (string) $this->get('/explorar')->assertOk()->getContent();
+
+    expect($html)->toContain('data-directory-empty="none"')
+        ->and($html)->toContain(e(__('There are no businesses in the directory yet.')))
+        ->and($html)->toContain('href="'.route('onboarding.create').'"')
+        ->and($html)->not->toContain(e(__('We couldn\'t find businesses with those filters.')));
+});
+
+it('blames the filters only when there are filters, and offers to clear them', function () {
+    $html = (string) $this->get('/explorar?q=NadaQueCoincida')->assertOk()->getContent();
+
+    expect($html)->toContain('data-directory-empty="filters"')
+        ->and($html)->toContain(e(__('We couldn\'t find businesses with those filters.')))
+        ->and($html)->toContain(e(__('Clear the search')));
+});
+
+it('says a category is still empty on its own page', function () {
+    $html = (string) $this->get('/explorar/rubro/spa')->assertOk()->getContent();
+
+    expect($html)->toContain('data-directory-empty="category"')
+        ->and($html)->toContain(e(__('There are no :category businesses in the directory yet.', ['category' => 'spa'])))
+        ->and($html)->toContain('href="'.route('directory').'"');
+});
+
+it('links the landing to the directory only while somebody is listed', function () {
+    $this->get('/')->assertOk()->assertSee('href="'.route('directory').'"', false);
+
+    Business::query()->update(['in_directory' => false]);
+
+    $this->get('/')->assertOk()->assertDontSee('href="'.route('directory').'"', false);
+});

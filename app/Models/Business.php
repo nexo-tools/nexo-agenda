@@ -83,6 +83,12 @@ class Business extends Model
         return $cities;
     }
 
+    /** Whether the public directory lists anybody at all. */
+    public static function directoryHasListings(): bool
+    {
+        return static::query()->where('in_directory', true)->published()->exists();
+    }
+
     /**
      * Confirmed appointments still ahead. A business with any of these cannot
      * be deleted: the clients would lose their appointment without a word.

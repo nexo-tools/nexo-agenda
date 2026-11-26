@@ -41,9 +41,23 @@
     </form>
 
     @if ($businesses->isEmpty())
-        <p class="rounded-2xl border border-dashed border-line-strong p-8 text-center text-sm text-muted">
-            {{ __('We couldn\'t find businesses with those filters.') }}
-        </p>
+        {{-- Three different empties (H-nexoagenda-09): the directory had
+             nothing yet and still blamed "those filters" on a visitor who had
+             set none. --}}
+        @php($filtered = $search !== '' || $city !== '')
+        <div class="rounded-2xl border border-dashed border-line-strong p-8 text-center text-sm text-muted" data-directory-empty="{{ $filtered ? 'filters' : ($category ? 'category' : 'none') }}">
+            @if ($filtered)
+                <p>{{ __('We couldn\'t find businesses with those filters.') }}</p>
+                <a href="{{ $category ? route('directory.category', $category) : route('directory') }}" class="mt-3 inline-flex min-h-11 items-center font-medium text-link hover:underline">{{ __('Clear the search') }}</a>
+            @elseif ($category)
+                <p>{{ __('There are no :category businesses in the directory yet.', ['category' => mb_strtolower(__('nexo.categories.'.$category))]) }}</p>
+                <a href="{{ route('directory') }}" class="mt-3 inline-flex min-h-11 items-center font-medium text-link hover:underline">{{ __('See every category') }}</a>
+            @else
+                <p class="font-medium text-ink">{{ __('There are no businesses in the directory yet.') }}</p>
+                <p class="mt-1">{{ __('Businesses show up here when their owners publish their page and choose to be listed.') }}</p>
+                <a href="{{ route('onboarding.create') }}" class="mt-3 inline-flex min-h-11 items-center font-medium text-link hover:underline">{{ __('Have a business? Create your booking page') }}</a>
+            @endif
+        </div>
     @else
         <ul class="space-y-3">
             @foreach ($businesses as $business)

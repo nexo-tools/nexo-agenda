@@ -82,10 +82,14 @@
 
             {{-- Kept from the landing this replaces: the directory is a real part
                  of the product, so it stays — as a link at the end of the proof,
-                 not as a second button competing with the hero's CTA. --}}
-            <p class="mt-8">
-                <a href="{{ route('directory') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-link hover:underline">{{ __('Explore businesses') }}</a>
-            </p>
+                 not as a second button competing with the hero's CTA. Only while
+                 somebody is listed: an empty directory is not proof of anything
+                 (H-nexoagenda-09). --}}
+            @if (\App\Models\Business::directoryHasListings())
+                <p class="mt-8">
+                    <a href="{{ route('directory') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-link hover:underline">{{ __('Explore businesses') }}</a>
+                </p>
+            @endif
         </div>
     </section>
 
