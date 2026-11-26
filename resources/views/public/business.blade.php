@@ -2,14 +2,17 @@
     :description="__('Book your appointment at :name', ['name' => $business->name])">
     {{-- Only the owner ever reaches a draft (EnsureBusinessIsPublished). --}}
     @unless ($business->isPublished())
+        {{-- .nexo-flash is a flex row: the three parts go in one block so they stack. --}}
         <div class="nexo-flash nexo-flash--warning mb-6" role="status" data-draft-preview>
-            <p class="font-medium">{{ __('Preview: your page is a draft.') }}</p>
-            <p class="mt-1">{{ __('Only you can see it, and nobody can book yet.') }}</p>
-            <form method="POST" action="{{ route('settings.publish') }}" class="mt-2 flex flex-wrap items-center gap-3">
-                @csrf
-                <button type="submit" class="nexo-btn nexo-btn--primary nexo-btn--sm">{{ __('Publish page') }}</button>
-                <a href="{{ route('settings.edit') }}" class="text-sm underline">{{ __('Back to settings') }}</a>
-            </form>
+            <div>
+                <p class="font-medium">{{ __('Preview: your page is a draft.') }}</p>
+                <p class="mt-1 font-normal">{{ __('Only you can see it, and nobody can book yet.') }}</p>
+                <form method="POST" action="{{ route('settings.publish') }}" class="mt-2 flex flex-wrap items-center gap-3">
+                    @csrf
+                    <button type="submit" class="nexo-btn nexo-btn--primary nexo-btn--sm">{{ __('Publish page') }}</button>
+                    <a href="{{ route('settings.edit') }}" class="inline-flex min-h-11 items-center text-sm underline">{{ __('Back to settings') }}</a>
+                </form>
+            </div>
         </div>
     @endunless
     <header class="mb-6">

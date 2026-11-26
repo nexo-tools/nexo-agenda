@@ -102,7 +102,9 @@ it('lets the owner preview the draft, marked as such, noindexed and without coun
 
     $html = (string) $this->actingAs($owner)->get('/estudio-borrador')->assertOk()->getContent();
 
-    expect($html)->toContain('data-draft-preview')
+    // One block inside the flash row, so the message, the button and the link stack.
+    expect($html)->toMatch('/data-draft-preview>\s*<div>/')
+        ->and($html)->toContain('data-draft-preview')
         ->and($html)->toContain(e(__('Preview: your page is a draft.')))
         ->and($html)->toContain('action="'.route('settings.publish').'"')
         ->and($html)->toContain('noindex')
