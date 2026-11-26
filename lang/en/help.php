@@ -17,7 +17,7 @@ return [
         ],
         [
             'q' => 'How do I register my business?',
-            'a' => 'Create a free account, add your services and team, and share your public booking page.',
+            'a' => 'Create a free account and add your services and team. Your booking page starts as a draft that only you can see: publish it from Settings when it is ready, and share the link.',
         ],
         [
             'q' => 'Is there a cost?',
@@ -25,7 +25,11 @@ return [
         ],
         [
             'q' => 'How do I appear in the directory?',
-            'a' => 'Turn it on from your business settings to appear on the explore page.',
+            'a' => 'Turn it on from your business settings to appear on the explore page. Only published pages are listed.',
+        ],
+        [
+            'q' => 'Can I unpublish or delete my page?',
+            'a' => 'Yes, from Settings. Unpublishing hides the page and stops new bookings; the appointments already booked stay. Deleting removes the business and all its data, and is only possible once no confirmed appointment is left ahead.',
         ],
     ],
 ];

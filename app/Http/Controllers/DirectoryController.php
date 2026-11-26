@@ -18,6 +18,7 @@ class DirectoryController extends Controller
 
         $businesses = Business::query()
             ->where('in_directory', true)
+            ->published()
             ->withAvg('visibleReviews as rating', 'rating')
             ->withCount('visibleReviews as rating_count')
             ->when($category, fn ($query) => $query->where('category', $category))
@@ -33,7 +34,7 @@ class DirectoryController extends Controller
             'category' => $category,
             'city' => $city,
             'search' => $search,
-            'cities' => Business::where('in_directory', true)->distinct()->orderBy('city')->pluck('city'),
+            'cities' => Business::where('in_directory', true)->published()->distinct()->orderBy('city')->pluck('city'),
         ]);
     }
 }

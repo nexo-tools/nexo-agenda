@@ -26,6 +26,7 @@ class SitemapController extends Controller
 
         Business::query()
             ->where('in_directory', true)
+            ->published()
             ->orderBy('id')
             ->get(['slug', 'updated_at'])
             ->each(function (Business $business) use ($urls) {

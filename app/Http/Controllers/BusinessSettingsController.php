@@ -26,6 +26,10 @@ class BusinessSettingsController extends Controller
         ]);
         $data['in_directory'] = $request->boolean('in_directory');
 
+        if (! $business->isPublished() && $request->filled('slug')) {
+            $data['slug'] = $request->validated('slug');
+        }
+
         if ($request->boolean('remove_logo') && $business->logo_path !== null) {
             Storage::disk('public')->delete($business->logo_path);
             $data['logo_path'] = null;

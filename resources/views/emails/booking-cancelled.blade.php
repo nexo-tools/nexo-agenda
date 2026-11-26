@@ -12,8 +12,11 @@
 
     @include('emails.partials.booking-details')
 
-    <p class="nexo-muted" style="margin:16px 0 4px; font-size:13px; line-height:1.6; color:#71717a;">
-        {{ __('You can book a new appointment whenever you need:') }}
-    </p>
-    <x-nexo-mail::code>{{ route('public.business', $booking->business) }}</x-nexo-mail::code>
+    {{-- An unpublished page answers 404: no link to a door that is closed. --}}
+    @if ($booking->business->isPublished())
+        <p class="nexo-muted" style="margin:16px 0 4px; font-size:13px; line-height:1.6; color:#71717a;">
+            {{ __('You can book a new appointment whenever you need:') }}
+        </p>
+        <x-nexo-mail::code>{{ route('public.business', $booking->business) }}</x-nexo-mail::code>
+    @endif
 </x-nexo-mail::layout>

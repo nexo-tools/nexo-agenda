@@ -35,6 +35,7 @@ class RegisteredUserController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        // The business starts as a draft (published_at null): nothing is public yet.
+        return redirect()->route('dashboard')->with('status', __('Your business is created. Its page is a draft: add your services and team, then publish it.'));
     }
 }

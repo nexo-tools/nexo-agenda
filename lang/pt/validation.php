@@ -36,6 +36,7 @@ return [
         'description' => 'descrição',
         'brand_color' => 'cor',
         'logo' => 'logo',
+        'slug' => 'endereço da página',
         'client_name' => 'nome',
         'client_email' => 'email',
         'client_phone' => 'telefone',

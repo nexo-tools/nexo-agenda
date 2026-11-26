@@ -24,6 +24,15 @@ class BusinessFactory extends Factory
             'category' => fake()->randomElement(config('nexo.categories')),
             'city' => fake()->city(),
             'timezone' => 'America/Argentina/Buenos_Aires',
+            // Published by default: almost every test is about a live page. A
+            // draft is the explicit case (draft() below).
+            'published_at' => now(),
         ];
+    }
+
+    /** A business whose page has not been published yet (H-nexoagenda-04). */
+    public function draft(): static
+    {
+        return $this->state(fn (): array => ['published_at' => null]);
     }
 }

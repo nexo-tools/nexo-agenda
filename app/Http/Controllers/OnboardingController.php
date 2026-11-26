@@ -35,6 +35,7 @@ class OnboardingController extends Controller
             'slug' => Business::uniqueSlugFor($request->string('business_name')->toString()),
         ]);
 
-        return redirect()->route('dashboard');
+        // Created as a draft (published_at null): nothing is public yet.
+        return redirect()->route('dashboard')->with('status', __('Your business is created. Its page is a draft: add your services and team, then publish it.'));
     }
 }

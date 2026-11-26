@@ -28,7 +28,11 @@ class PublicBookingController extends Controller
     {
         // Visit recording stays live per request; the page data itself is cached
         // and invalidated by model events (services, reviews, business settings).
-        app(BusinessStats::class)->recordVisit($business, $request);
+        // A draft is only ever seen by its owner (EnsureBusinessIsPublished):
+        // a preview is not a visit.
+        if ($business->isPublished()) {
+            app(BusinessStats::class)->recordVisit($business, $request);
+        }
 
         return view('public.business', [
             'business' => $business,

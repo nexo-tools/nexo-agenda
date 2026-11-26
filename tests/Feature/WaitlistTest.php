@@ -72,6 +72,26 @@ it('notifies matching entries when a booking is cancelled', function () {
     expect(WaitlistEntry::first()->notified_at)->not->toBeNull();
 });
 
+it('does not send the waitlist to an unpublished page, and keeps the entry for later (H-nexoagenda-04)', function () {
+    joinWaitlist();
+    $this->business->unpublish();
+
+    $token = str_repeat('e', 48);
+    Booking::factory()->for($this->business)->create([
+        'professional_id' => $this->professional->id,
+        'service_id' => $this->service->id,
+        'starts_at' => '2026-07-27 13:00:00',
+        'ends_at' => '2026-07-27 13:30:00',
+        'management_token' => hash('sha256', $token),
+    ]);
+
+    // The client can still cancel the appointment they already had.
+    $this->post("/t/{$token}/cancelar")->assertRedirect();
+
+    Mail::assertNotQueued(WaitlistSlotFreed::class);
+    expect(WaitlistEntry::first()->notified_at)->toBeNull();
+});
+
 it('does not notify entries for other days services or professionals', function () {
     joinWaitlist(['date' => '2026-07-28', 'client_email' => 'otro-dia@example.com']);
 

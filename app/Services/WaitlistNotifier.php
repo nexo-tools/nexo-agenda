@@ -24,6 +24,13 @@ class WaitlistNotifier
             return;
         }
 
+        // An unpublished page takes no bookings: telling the waitlist a slot
+        // opened would send them to a 404. Their entries stay un-notified, so
+        // they still hear about the next one if the page goes live again.
+        if (! $booking->business->isPublished()) {
+            return;
+        }
+
         $entries = WaitlistEntry::query()
             ->where('business_id', $booking->business_id)
             ->where('service_id', $booking->service_id)

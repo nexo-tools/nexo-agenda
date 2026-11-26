@@ -17,7 +17,7 @@ return [
         ],
         [
             'q' => '¿Cómo registro mi negocio?',
-            'a' => 'Crea una cuenta gratis, agrega tus servicios y tu equipo, y comparte tu página pública de reservas.',
+            'a' => 'Crea una cuenta gratis y agrega tus servicios y tu equipo. Tu página de reservas empieza como borrador y solo tú la ves: publícala desde Ajustes cuando esté lista y comparte el link.',
         ],
         [
             'q' => '¿Tiene costo?',
@@ -25,7 +25,11 @@ return [
         ],
         [
             'q' => '¿Cómo aparezco en el directorio?',
-            'a' => 'Actívalo desde los ajustes de tu negocio para aparecer en la página de exploración.',
+            'a' => 'Actívalo desde los ajustes de tu negocio para aparecer en la página de exploración. Solo se listan las páginas publicadas.',
+        ],
+        [
+            'q' => '¿Puedo despublicar o eliminar mi página?',
+            'a' => 'Sí, desde Ajustes. Al despublicarla, la página deja de verse y no entran reservas nuevas; los turnos ya reservados se mantienen. Eliminar borra el negocio y todos sus datos, y solo se puede cuando no quedan turnos confirmados por delante.',
         ],
     ],
 ];

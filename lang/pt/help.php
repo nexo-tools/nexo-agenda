@@ -17,7 +17,7 @@ return [
         ],
         [
             'q' => 'Como cadastro meu negócio?',
-            'a' => 'Crie uma conta grátis, adicione seus serviços e sua equipe, e compartilhe sua página pública de agendamento.',
+            'a' => 'Crie uma conta grátis e adicione seus serviços e sua equipe. Sua página de agendamento começa como rascunho que só você vê: publique em Configurações quando estiver pronta e compartilhe o link.',
         ],
         [
             'q' => 'Tem custo?',
@@ -25,7 +25,11 @@ return [
         ],
         [
             'q' => 'Como apareço no diretório?',
-            'a' => 'Ative nas configurações do seu negócio para aparecer na página de exploração.',
+            'a' => 'Ative nas configurações do seu negócio para aparecer na página de exploração. Só aparecem páginas publicadas.',
+        ],
+        [
+            'q' => 'Posso despublicar ou excluir minha página?',
+            'a' => 'Sim, em Configurações. Ao despublicar, a página deixa de aparecer e não entram novos agendamentos; os horários já marcados continuam valendo. Excluir apaga o negócio e todos os seus dados, e só é possível quando não restam horários confirmados pela frente.',
         ],
     ],
 ];

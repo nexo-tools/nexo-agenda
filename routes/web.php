@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\BookingManagementController;
+use App\Http\Controllers\BusinessPublicationController;
 use App\Http\Controllers\BusinessSettingsController;
 use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\ClientController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\WaitlistController;
 use App\Http\Middleware\EnsureBusiness;
+use App\Http\Middleware\EnsureBusinessIsPublished;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -120,6 +122,9 @@ Route::middleware('auth')->group(function () {
         Route::patch('bookings/{booking}/status', [AppBookingController::class, 'updateStatus'])->name('bookings.status');
         Route::get('settings', [BusinessSettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [BusinessSettingsController::class, 'update'])->name('settings.update');
+        Route::post('settings/publish', [BusinessPublicationController::class, 'publish'])->name('settings.publish');
+        Route::post('settings/unpublish', [BusinessPublicationController::class, 'unpublish'])->name('settings.unpublish');
+        Route::delete('settings', [BusinessPublicationController::class, 'destroy'])->name('settings.destroy');
         Route::get('clients', [ClientController::class, 'index'])->name('clients.index');
         Route::get('clients/detail', [ClientController::class, 'show'])->name('clients.show');
         Route::get('clients/export.csv', [ClientController::class, 'exportClients'])->name('clients.export');
@@ -138,8 +143,9 @@ Route::middleware('auth')->group(function () {
 // slug catch-all so /auth/nexo/* can never be shadowed.
 require __DIR__.'/nexo-sso.php';
 
-// Public booking pages — the slug catch-all must stay at the very end.
-Route::scopeBindings()->group(function () {
+// Public booking pages — the slug catch-all must stay at the very end. A draft
+// business answers 404 here to everybody but its owner (EnsureBusinessIsPublished).
+Route::scopeBindings()->middleware(EnsureBusinessIsPublished::class)->group(function () {
     Route::get('{business:slug}/reservar/{service}', [PublicBookingController::class, 'professional'])->name('public.professional');
     Route::get('{business:slug}/reservar/{service}/horarios', [PublicBookingController::class, 'times'])->name('public.times');
     Route::get('{business:slug}/reservar/{service}/datos', [PublicBookingController::class, 'form'])->name('public.form');
@@ -147,5 +153,5 @@ Route::scopeBindings()->group(function () {
         ->middleware('throttle:15,1')->name('public.store');
     Route::post('{business:slug}/reservar/{service}/espera', [WaitlistController::class, 'store'])
         ->middleware('throttle:10,1')->name('public.waitlist');
+    Route::get('{business:slug}', [PublicBookingController::class, 'business'])->name('public.business');
 });
-Route::get('{business:slug}', [PublicBookingController::class, 'business'])->name('public.business');

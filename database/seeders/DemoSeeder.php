@@ -50,6 +50,8 @@ class DemoSeeder extends Seeder
             'in_directory' => true,
             'brand_color' => '#0d9488',
         ]);
+        // The demo is the page the landing captures show: it is live.
+        $business->publish();
 
         // Prices in whole pesos (the column is decimal:2 and the storefront
         // prints them as-is): plausible CABA salon prices, not placeholders

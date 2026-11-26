@@ -16,6 +16,8 @@
         </div>
     </div>
 
+    <x-page-publication :business="$business" compact class="mt-4" />
+
     <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-1">
             <a href="{{ route('dashboard', ['date' => $day->subDay()->toDateString(), 'view' => $view]) }}"

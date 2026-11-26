@@ -2,14 +2,20 @@
 
 namespace App\Models;
 
+use App\Enums\BookingStatus;
 use Database\Factories\BusinessFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
+/**
+ * @property Carbon|null $published_at
+ */
 #[Fillable(['name', 'slug', 'category', 'city', 'timezone', 'whatsapp_phone', 'address', 'description', 'in_directory', 'brand_color', 'logo_path'])]
 class Business extends Model
 {
@@ -21,7 +27,52 @@ class Business extends Model
     {
         return [
             'in_directory' => 'boolean',
+            'published_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Draft or published (H-nexoagenda-04). A draft page answers 404 to
+     * everybody but its owner, stays out of the directory and the sitemap, and
+     * takes no bookings. published_at is deliberately not fillable: only
+     * publish()/unpublish() move it, never a settings form post.
+     */
+    public function isPublished(): bool
+    {
+        return $this->published_at !== null;
+    }
+
+    public function publish(): void
+    {
+        if (! $this->isPublished()) {
+            $this->forceFill(['published_at' => now()])->save();
+        }
+    }
+
+    public function unpublish(): void
+    {
+        $this->forceFill(['published_at' => null])->save();
+    }
+
+    /**
+     * @param  Builder<Business>  $query
+     * @return Builder<Business>
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->whereNotNull('published_at');
+    }
+
+    /**
+     * Confirmed appointments still ahead. A business with any of these cannot
+     * be deleted: the clients would lose their appointment without a word.
+     */
+    public function upcomingBookingsCount(): int
+    {
+        return $this->bookings()
+            ->where('status', BookingStatus::Confirmed)
+            ->where('starts_at', '>=', now())
+            ->count();
     }
 
     /** @return BelongsTo<User, $this> */
