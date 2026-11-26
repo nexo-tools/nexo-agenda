@@ -16,6 +16,7 @@
     :title="($home ?? false) ? \App\Support\NexoChrome::homeTitle() : \App\Support\NexoChrome::pageTitle($title ?? null)"
     :description="$description ?? __('Schedule, services, professionals and online bookings. Open source and self-hosted.')"
     :image="$seoImage ?? '/og-image.png'"
+    :site-name="\App\Support\NexoChrome::brand()"
     :noindex="$noindex ?? false"
     :jsonld="($jsonld ?? true) && ! ($noindex ?? false)"
     :theme-color="$themeColor ?? null" />

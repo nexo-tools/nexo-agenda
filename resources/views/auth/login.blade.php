@@ -18,7 +18,9 @@
         <x-nexo-sso.link-notice class="mb-4" />
     @endif
 
-    <x-nexo-sign-in-options>
+    {{-- password-open: after «Ya tengo una cuenta con otro email» (transition)
+         the person came to type a password, so the fold starts open. --}}
+    <x-nexo-sign-in-options :password-open="\App\Services\NexoSso\NexoSsoNewAccount::awaitsPasswordSignIn(request())">
         <form method="POST" action="{{ route('login') }}" class="space-y-4"
               x-data="{ sending: false }" @submit="$nextTick(() => sending = true)">
             @csrf

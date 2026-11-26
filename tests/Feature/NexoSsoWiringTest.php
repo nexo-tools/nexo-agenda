@@ -115,6 +115,60 @@ it('tells the owner when their own «Unir mi cuenta» joined the account (local 
         ->toContain(e(__('From now on you can sign in here with your Nexo ID. Your password keeps working — nothing else changed.')));
 });
 
+// The mail's text is the sso-client README's reference (v2.2), as Nexo Short
+// has it: no «identity provider» (it is Nexo ID), «unir» in Spanish like every
+// screen, and the password lines by mode.
+it('the «linked» mail says Nexo ID confirmed the address, with no «identity provider» jargon', function (string $mode, string $locale, string $expected) {
+    config(['nexo-sso.auth_mode' => $mode, 'nexo-sso.transition_until' => now()->addMonth()->format('Y-m-d')]);
+    $owner = User::factory()->create(['email' => 'ana@example.com']);
+
+    $html = html_entity_decode((new NexoIdLinked($owner, 'email'))->locale($locale)->render());
+
+    expect($html)->toContain($expected)
+        ->not->toMatch('/identity provider|proveedor de identidad|provedor de identidade/i');
+})->with([
+    'sso, es' => ['sso', 'es', 'Si no fuiste tú, escríbenos: Nexo ID confirmó que ese correo es tuyo, así que alguien con acceso a él unió la cuenta.'],
+    'local, es' => ['local', 'es', 'Si no fuiste tú, cambia tu contraseña y escríbenos: Nexo ID confirmó que ese correo es tuyo'],
+    'transition, en' => ['transition', 'en', 'If you did not do this, write to us: Nexo ID confirmed that this email address is yours'],
+    'sso, pt' => ['sso', 'pt', 'Se não foi você, escreva para nós: o Nexo ID confirmou que esse e-mail é seu'],
+]);
+
+it('the «linked» mail never says the password keeps working outside local mode, and its last line follows how the account was joined', function (string $mode, string $how, string $body, string $footer) {
+    config(['nexo-sso.auth_mode' => $mode, 'nexo-sso.transition_until' => now()->addMonth()->format('Y-m-d')]);
+    $owner = User::factory()->create(['email' => 'ana@example.com']);
+
+    $html = html_entity_decode((new NexoIdLinked($owner, $how))->locale('es')->render());
+
+    expect($html)->toContain($body)->toContain($footer);
+    if ($mode !== 'local') {
+        expect($html)->not->toContain('Tu contraseña sigue funcionando')->not->toContain('cambia tu contraseña');
+    }
+})->with([
+    'local, by email' => ['local', 'email', 'Desde ahora puedes entrar aquí con tu Nexo ID. Tu contraseña sigue funcionando: no cambió nada más.',
+        'Si no fuiste tú, cambia tu contraseña y escríbenos: Nexo ID confirmó que ese correo es tuyo, así que alguien con acceso a él unió la cuenta.'],
+    'local, explicit' => ['local', 'explicit', 'Desde ahora puedes entrar aquí con tu Nexo ID. Tu contraseña sigue funcionando: no cambió nada más.',
+        'Si no fuiste tú, cambia tu contraseña y escríbenos: alguien que conocía tu contraseña inició sesión aquí y unió la cuenta.'],
+    'transition, explicit' => ['transition', 'explicit', 'Desde ahora entras aquí con tu Nexo ID: no cambió nada más.',
+        'Si no fuiste tú, escríbenos: alguien que conocía tu contraseña inició sesión aquí y unió la cuenta.'],
+    'sso, by email' => ['sso', 'email', 'Desde ahora entras aquí con tu Nexo ID: no cambió nada más.',
+        'Si no fuiste tú, escríbenos: Nexo ID confirmó que ese correo es tuyo, así que alguien con acceso a él unió la cuenta.'],
+]);
+
+it('in Spanish the «linked» mail says «unir», as every screen does («Unir mi cuenta»), never «vincular»', function (string $mode, string $how) {
+    config(['nexo-sso.auth_mode' => $mode, 'nexo-sso.transition_until' => now()->addMonth()->format('Y-m-d')]);
+    $owner = User::factory()->create(['email' => 'ana@example.com']);
+
+    $mail = (new NexoIdLinked($owner, $how))->locale('es');
+    $html = html_entity_decode($mail->render());
+
+    $mail->assertHasSubject('Tu cuenta quedó unida a Nexo ID');
+    expect($html)->toContain('Tu cuenta quedó unida a Nexo ID')->not->toMatch('/vincul/iu');
+})->with([
+    'local, by email' => ['local', 'email'],
+    'transition, explicit' => ['transition', 'explicit'],
+    'sso, by email' => ['sso', 'email'],
+]);
+
 it('sends no «linked» mail to an account that is created, nor to one that was already linked', function () {
     Mail::fake();
     nexoSsoFakeProvider();

@@ -2,6 +2,7 @@
 
 use App\Models\Business;
 use App\Models\User;
+use App\Support\NexoChrome;
 
 // Agenda's own landing behaviour, next to the family skeleton that
 // Nexo/LandingStandardTest guards.
@@ -67,7 +68,8 @@ it('describes the product in the owner\'s words, in es, en and pt', function () 
 
 // Chrome v2: a visitor's CTAs follow the auth mode, like the header. In sso
 // (production) the local /register and /login are closed, so «Create your
-// booking page» enters through Nexo ID and comes back to the schedule, and
+// booking page» is the chrome's «Crear cuenta» (NexoChrome::signUpUrl(), v2.2):
+// Nexo ID's sign-up through enter?signup=1, back to the schedule signed in;
 // «Sign in» is the header's entry.
 it('sends a visitor\'s CTAs through Nexo ID in sso mode, and to the local pages in local mode', function (string $mode, Closure $signUp, Closure $signIn) {
     config([
@@ -82,7 +84,21 @@ it('sends a visitor\'s CTAs through Nexo ID in sso mode, and to the local pages 
     expect($hero)->toContain('href="'.e($signUp()).'" data-landing-cta>'.e(__('Create your booking page')).'</a>')
         ->and($hero)->toContain('href="'.e($signIn()).'"');
 })->with([
-    'sso' => ['sso', fn () => route('nexo-sso.enter', ['to' => '/app']), fn () => route('nexo-sso.enter')],
-    'transition' => ['transition', fn () => route('login'), fn () => route('login')],
+    'sso' => ['sso', fn () => route('nexo-sso.enter', ['to' => '/app', 'signup' => 1]), fn () => route('nexo-sso.enter')],
+    'transition' => ['transition', fn () => route('nexo-sso.enter', ['to' => '/app', 'signup' => 1]), fn () => route('login')],
     'local' => ['local', fn () => route('register'), fn () => route('login')],
 ]);
+
+it('never writes the issuer\'s sign-up by hand: both visitor CTAs are the chrome\'s «Crear cuenta»', function () {
+    config([
+        'nexo-sso.enabled' => true,
+        'nexo-sso.issuer' => 'https://nexoid.test',
+        'nexo-sso.auth_mode' => 'sso',
+    ]);
+
+    $html = (string) $this->get('/')->assertOk()->getContent();
+    $signUp = 'href="'.e(NexoChrome::signUpUrl()).'" data-landing-cta>';
+
+    expect(substr_count($html, $signUp))->toBe(2)
+        ->and($html)->not->toContain('https://nexoid.test/register');
+});

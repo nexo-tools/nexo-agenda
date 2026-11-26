@@ -51,7 +51,8 @@ it('serves a business\'s booking pages without the tool header, with the public 
             ->and($html)->toContain('data-nexo-theme-toggle')
             ->and($html)->toContain('data-nexo-locale-switcher')
             ->and($html)->toContain(e(__('nexo.public_footer.made_with', ['app' => 'Nexo Agenda'])))
-            ->and($html)->toContain('href="'.route('legal.privacy').'"')
+            ->and(substr_count($html, 'href="'.route('legal.privacy').'"'))->toBe(1, "[{$page}] links the privacy policy once, in the public footer.")
+            ->and(substr_count($html, 'href="'.route('legal.terms').'"'))->toBe(1, "[{$page}] links the terms once, in the public footer.")
             ->and($html)->not->toContain('data-nexo-edit-chip', "[{$page}] shows «Editar» to a visitor.");
     }
 });

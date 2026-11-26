@@ -195,15 +195,30 @@ duplicate it here; append new decisions there via `docs:` commits.
 ## Accumulated context
 
 <!-- Newest first, dated. Persist non-obvious context for the next session. -->
+- **2026-11-26** — **Templates v2.2 (experiencia unificada Nexo, F3 tanda 3).** nexo-ui,
+  nexo-ops and nexo-sso-client v2.2 copied in; every file the templates mark identical is
+  byte for byte the same again (no local exceptions left). What changed for Agenda:
+  - **«Crear cuenta» comes back to the tool.** Every visitor sign-up CTA asks
+    `NexoChrome::signUpUrl()` — the landing's «Crear tu página de reservas» too: in sso and
+    transition `/auth/nexo/enter?to=/app&signup=1` (Nexo ID's sign-up with `prompt=create`,
+    then back to `/app` → the onboarding), in local the local `/register`. Never write the
+    issuer's `/register` by hand (`LandingTest`). In transition an old `GET /register` also
+    goes through `enter?signup=1` (`EnsureLocalAuth`).
+  - The login passes `:password-open="NexoSsoNewAccount::awaitsPasswordSignIn(request())"`
+    to `<x-nexo-sign-in-options>`: after «Ya tengo una cuenta con otro email» the password
+    fold starts open (`AuthModeTest`).
+  - The `NexoIdLinked` mail is the sso-client README's reference text: «Tu cuenta quedó unida
+    a Nexo ID», no «proveedor de identidad», «unir» in Spanish (`NexoSsoWiringTest`).
+  - `partials/head` passes the registry brand as `og:site_name` (it was `APP_NAME`): the
+    template's brand tests (`NexoSsoApp`) check that no screen shows `APP_NAME`.
+  - The booking cards' actions wrap as whole buttons (`flex-wrap` + `whitespace-nowrap`):
+    at 1100–1280 px «No vino» used to break onto two lines.
 - **2026-11-26** — **Session v2.1 and chrome v2.1 (experiencia unificada Nexo, F3 tanda 2).**
   Copied from the standards templates (`~/alvaro/templates/nexo-sso-client`, `nexo-ui`,
   `nexo-ops`); the files marked identical there are byte for byte the same here — never
-  edit them locally, propose the change to the template. Two exceptions, each proposed
-  to the template with its patch: `tests/Feature/Nexo/OperatorAlertTest.php` is the
-  Pint-normalized copy (imports instead of fully qualified names, as in the other tools),
-  and `resources/js/nexo-ui.js` moves the focus into the phone sheet in WebKit too (the
-  template's focus ran before Alpine showed the sheet, so Safari left it on the button
-  behind it). Once the template has them, the copies are identical again. What a future
+  edit them locally, propose the change to the template. (The two local exceptions of
+  this pass — the Pint-normalized `OperatorAlertTest` and the WebKit sheet focus in
+  `nexo-ui.js` — went into the templates in v2.2, see the entry above.) What a future
   session needs:
   - **Nexo ID controls the session** (nexo-sso-client v2.1): `NexoSsoSessionGuard` +
     `NexoSsoSilentLogin` + `NexoNoStore` in the `web` group, `redirectGuestsTo` →

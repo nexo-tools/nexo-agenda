@@ -133,11 +133,32 @@ it('transition: lets an unlinked account in with its password, never remembered,
         ->assertSee(__('Link my account'));
 });
 
-it('transition: GET /register goes to the Nexo ID sign-up and the POST is closed', function () {
+it('transition: GET /register goes to the Nexo ID sign-up that comes back here, and the POST is closed', function () {
     agendaTransition();
 
-    $this->get('/register')->assertRedirect('https://nexoid.test/register');
+    // An old «Crear cuenta» bookmark goes through enter?signup=1 (sso-client
+    // v2.2): Nexo ID's sign-up, then back to the schedule, not stuck there.
+    $this->get('/register')->assertRedirect(route('nexo-sso.enter', ['to' => '/app', 'signup' => 1]));
     $this->post('/register', ['name' => 'X', 'email' => 'x@example.com'])->assertNotFound();
+});
+
+it('transition: after «Ya tengo una cuenta con otro email» the login opens its password fold', function () {
+    agendaTransition();
+    $fold = fn (): string => (string) str((string) $this->get('/login')->assertOk()->getContent())
+        ->match('/<details[^>]*data-nexo-password-fold[^>]*>/');
+
+    expect($fold())->not->toMatch('/\sopen\b/'); // nothing waiting: folded
+
+    nexoSsoFakeProvider(['access_token' => 'fake', 'token_type' => 'Bearer', 'id_token' => nexoSsoIdToken([
+        'sub' => 'new-sub', 'sid' => 'new-sid', 'email' => 'nexo-person@example.com',
+        'email_verified' => true, 'name' => 'Nexo Person',
+    ])]);
+    nexoSsoCallback($this, mode: NexoSsoFlows::INTERACTIVE, return: '/app')
+        ->assertRedirect(route('nexo-sso.new-account'));
+    expect($fold())->not->toMatch('/\sopen\b/'); // «¿Primera vez?» not answered yet
+
+    $this->post(route('nexo-sso.new-account.store'), ['choice' => 'existing'])->assertRedirect('/login');
+    expect($fold())->toMatch('/\sopen\b/');
 });
 
 it('transition: sends no local reset link to a linked account, with the same answer', function () {

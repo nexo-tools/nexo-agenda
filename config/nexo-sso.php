@@ -1,6 +1,6 @@
 <?php
 
-// NEXO_SSO_* env contract (nexo-sso-client template v2.1). Identical across every
+// NEXO_SSO_* env contract (nexo-sso-client template v2.2). Identical across every
 // Nexo tool EXCEPT the keys marked ADAPTATION POINT (home and the silent
 // exclusions), which each tool fills with its own routes.
 return [
@@ -20,8 +20,11 @@ return [
 
     // ADAPTATION POINT — path (same origin) of this tool's panel: where a login
     // lands when there is no saved destination, and where /auth/nexo/enter goes
-    // when its `to` is missing or unsafe. Nexo Short: '/panel'. Nexo Agenda: the
-    // schedule (/app; an owner without a business is sent on to the onboarding).
+    // when its `to` is missing or unsafe. «Crear cuenta» comes back here too:
+    // nexo-ui's NexoChrome::signUpUrl() links /auth/nexo/enter?to=<home>&signup=1
+    // outside local mode (Nexo ID's sign-up, then this tool). Nexo Short: '/panel'.
+    // Nexo Agenda: the schedule (/app; an owner without a business is sent on to
+    // the onboarding).
     'home' => '/app',
 
     // Where Nexo ID returns the browser after a central (RP-initiated) logout.

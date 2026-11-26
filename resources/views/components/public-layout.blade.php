@@ -78,14 +78,8 @@
             {{ $slot }}
         </main>
 
-        {{-- The storefront carries no ecosystem chrome, so the legal links the
-             standard puts in nexo-footer are repeated here — and this is exactly
-             where they matter, since this is where a client leaves their data. --}}
-        <nav class="mx-auto flex max-w-xl flex-wrap justify-center gap-x-4 gap-y-1 px-4 pb-2 text-xs text-muted" aria-label="{{ __('Site links') }}">
-            <a href="{{ route('legal.privacy') }}" class="inline-flex min-h-11 items-center hover:underline">{{ __('Privacy') }}</a>
-            <a href="{{ route('legal.terms') }}" class="inline-flex min-h-11 items-center hover:underline">{{ __('Terms') }}</a>
-        </nav>
-
+        {{-- The legal links (this is where a client leaves their data) come with
+             the public footer since nexo-ui v2.2: no second row of them here. --}}
         @php($ownsPage = $business !== null && auth()->check() && auth()->id() === $business->user_id)
         <x-nexo-public-footer class="mx-auto max-w-xl px-4 pb-8" :edit-url="$ownsPage ? route('settings.edit') : null" />
     </body>
