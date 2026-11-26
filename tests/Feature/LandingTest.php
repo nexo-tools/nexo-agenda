@@ -64,3 +64,25 @@ it('describes the product in the owner\'s words, in es, en and pt', function () 
     $es = (string) $this->withUnencryptedCookie('nexo-lang', 'es')->get('/')->getContent();
     expect($es)->toContain('Tu cliente recibe un link privado para cancelar o cambiar el turno, sin crear cuenta');
 });
+
+// Chrome v2: a visitor's CTAs follow the auth mode, like the header. In sso
+// (production) the local /register and /login are closed, so «Create your
+// booking page» enters through Nexo ID and comes back to the schedule, and
+// «Sign in» is the header's entry.
+it('sends a visitor\'s CTAs through Nexo ID in sso mode, and to the local pages in local mode', function (string $mode, Closure $signUp, Closure $signIn) {
+    config([
+        'nexo-sso.enabled' => true,
+        'nexo-sso.issuer' => 'https://nexoid.test',
+        'nexo-sso.auth_mode' => $mode,
+        'nexo-sso.transition_until' => now()->addMonth()->format('Y-m-d'),
+    ]);
+
+    $hero = landingHero((string) $this->get('/')->assertOk()->getContent());
+
+    expect($hero)->toContain('href="'.e($signUp()).'" data-landing-cta>'.e(__('Create your booking page')).'</a>')
+        ->and($hero)->toContain('href="'.e($signIn()).'"');
+})->with([
+    'sso' => ['sso', fn () => route('nexo-sso.enter', ['to' => '/app']), fn () => route('nexo-sso.enter')],
+    'transition' => ['transition', fn () => route('login'), fn () => route('login')],
+    'local' => ['local', fn () => route('register'), fn () => route('login')],
+]);

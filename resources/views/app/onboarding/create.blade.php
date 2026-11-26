@@ -46,11 +46,9 @@
         <x-button>{{ __('Create business') }}</x-button>
     </form>
 
+    {{-- «Cerrar sesión» lives in the account menu of the header (chrome v2),
+         like on every other page — not loose under the form. --}}
     <div class="mt-6 flex flex-col items-center gap-1 border-t border-line pt-4 text-sm">
         <a href="{{ $exitUrl }}" class="inline-flex min-h-11 items-center font-medium text-link hover:underline" data-onboarding-exit>{{ $exitLabel }}</a>
-        <form method="POST" action="{{ config('nexo-sso.enabled') ? route('nexo-sso.logout') : route('logout') }}">
-            @csrf
-            <button type="submit" class="inline-flex min-h-11 items-center text-muted hover:underline">{{ __('Sign out') }}</button>
-        </form>
     </div>
 </x-guest-layout>

@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('Check-in')">
     <x-slot:title>{{ __('Check-in') }}</x-slot:title>
 
     @php($local = $booking->starts_at->setTimezone($booking->business->timezone))

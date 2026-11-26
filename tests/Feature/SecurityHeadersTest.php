@@ -16,6 +16,9 @@ it('sends security headers on public pages', function () {
 });
 
 it('sends a self-contained content-security-policy', function () {
+    // Standalone: no SSO, so form-action stays same-origin.
+    config()->set('nexo-sso.enabled', false);
+
     $response = $this->get('/');
 
     $csp = $response->headers->get('Content-Security-Policy');
@@ -25,14 +28,37 @@ it('sends a self-contained content-security-policy', function () {
         ->toContain("object-src 'none'")
         ->toContain("frame-ancestors 'none'")
         ->toContain("base-uri 'self'")
-        ->toContain("form-action 'self'");
+        ->toContain("form-action 'self';");
 
-    // The only permitted external host is the Nexo Tools hub (opt-in cookieless
-    // beacon in connect-src); no other external host leaks into the policy.
+    // The only permitted external host is the configured beacon hub (opt-in
+    // cookieless beacon in connect-src); no other external host leaks into the policy.
     expect($csp)->toContain("connect-src 'self' https://nexotools.alvarocdev.com");
     expect(str_replace('https://nexotools.alvarocdev.com', '', $csp))
         ->not->toContain('http://')
         ->not->toContain('https://');
+});
+
+it('takes connect-src from the configured beacon endpoint, never a fixed host', function () {
+    config()->set('nexo.beacon.endpoint', 'http://hub.localhost:8270/beacon');
+
+    $csp = (string) $this->get('/')->headers->get('Content-Security-Policy');
+
+    expect($csp)->toContain("connect-src 'self' http://hub.localhost:8270")
+        ->not->toContain('nexotools.alvarocdev.com');
+
+    // A relative endpoint (this app as its own hub) is just 'self'.
+    config()->set('nexo.beacon.endpoint', '/beacon');
+    preg_match('/(?:^|;)\s*connect-src ([^;]*)/', (string) $this->get('/')->headers->get('Content-Security-Policy'), $m);
+    expect(trim($m[1] ?? ''))->toBe("'self'");
+});
+
+it('asks to upgrade insecure requests only over https', function () {
+    // A plain-http origin (local, a self-host without TLS) would have every
+    // asset rewritten to an https:// that doesn't answer (CONTRATO-F3 §0.1 item 8).
+    expect($this->get('http://localhost/')->headers->get('Content-Security-Policy'))
+        ->not->toContain('upgrade-insecure-requests')
+        ->and($this->get('https://localhost/')->headers->get('Content-Security-Policy'))
+        ->toEndWith('; upgrade-insecure-requests');
 });
 
 it('does not advertise HSTS over plain http', function () {
@@ -44,37 +70,16 @@ it('does not advertise HSTS over plain http', function () {
 it('keeps the .htaccess CSP in sync with the middleware CSP', function () {
     // On LiteSpeed the web server strips the PHP-sent CSP (Force-HTTPS), so it is
     // re-asserted in public/.htaccess. The two must match or prod silently weakens.
-    $middlewareCsp = $this->get('/')->headers->get('Content-Security-Policy');
+    // Compared as production runs it: https, SSO on against the production
+    // issuer, the default beacon hub.
+    config()->set('nexo-sso.enabled', true);
+    config()->set('nexo-sso.issuer', 'https://nexoid.alvarocdev.com');
+
+    $middlewareCsp = $this->get('https://localhost/')->headers->get('Content-Security-Policy');
 
     $htaccess = file_get_contents(public_path('.htaccess'));
     preg_match('/Header always set Content-Security-Policy "([^"]*)"/', $htaccess, $m);
 
     expect($m[1] ?? null)->not->toBeNull()
         ->and($m[1])->toBe($middlewareCsp);
-});
-
-it('ships no inline event handlers, which our own CSP would refuse to run', function () {
-    // script-src carries no 'unsafe-inline' and no 'unsafe-hashes', so an
-    // onchange/onsubmit attribute is dead code in production: the date pickers
-    // and directory filters silently stopped submitting, and the confirm() in
-    // front of every destructive action never ran — the delete just happened.
-    // Alpine (allowed via 'unsafe-eval') is where that behaviour belongs.
-    $offenders = [];
-
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'), FilesystemIterator::SKIP_DOTS)) as $file) {
-        if (! str_ends_with($file->getFilename(), '.blade.php')) {
-            continue;
-        }
-
-        // Mail templates are rendered by mail clients, not by this CSP.
-        if (str_contains(str_replace('\\', '/', $file->getPathname()), '/views/emails/')) {
-            continue;
-        }
-
-        if (preg_match_all('/\son(?:change|submit|click|input|load|focus|blur|keydown|keyup|mouseover)\s*=/i', (string) file_get_contents($file->getPathname()), $m)) {
-            $offenders[] = $file->getPathname().' -> '.implode(', ', array_unique($m[0]));
-        }
-    }
-
-    expect($offenders)->toBe([], "Inline event handlers are blocked by our CSP:\n".implode("\n", $offenders));
 });

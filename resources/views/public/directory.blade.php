@@ -1,13 +1,11 @@
-<x-public-layout
+<x-site-layout
+    class="mx-auto w-full max-w-xl flex-1 px-4 py-6"
     :title="$category ? __('nexo.categories.'.$category).' — '.__('Explore') : __('Explore businesses')"
     :description="$category
         ? __('Find where to book in :category', ['category' => __('nexo.categories.'.$category)])
         : __('Find where to book your next appointment')">
     <header class="mb-5">
-        <a href="{{ route('home') }}" class="flex items-center gap-2 text-sm font-semibold">
-            <img src="/favicon.svg" alt="" width="24" height="24"> {{ config('app.name') }}
-        </a>
-        <h1 class="mt-3 text-2xl font-bold">
+        <h1 class="text-2xl font-bold">
             {{ $category ? __('nexo.categories.'.$category) : __('Explore businesses') }}
         </h1>
         <p class="text-sm text-muted">{{ __('Find where to book your next appointment') }}</p>
@@ -21,7 +19,7 @@
         <div class="flex gap-2">
             <label for="categoria" class="sr-only">{{ __('Category') }}</label>
             <select id="categoria" name="categoria" x-on:change="$el.form.requestSubmit()"
-                    class="flex-1 rounded-lg border-control bg-surface-raised text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                    class="min-w-0 flex-1 rounded-lg border-control bg-surface-raised text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
                 <option value="">{{ __('All categories') }}</option>
                 @foreach (config('nexo.categories') as $option)
                     <option value="{{ $option }}" @selected($category === $option)>{{ __('nexo.categories.'.$option) }}</option>
@@ -30,7 +28,7 @@
 
             <label for="ciudad" class="sr-only">{{ __('City') }}</label>
             <select id="ciudad" name="ciudad" x-on:change="$el.form.requestSubmit()"
-                    class="flex-1 rounded-lg border-control bg-surface-raised text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                    class="min-w-0 flex-1 rounded-lg border-control bg-surface-raised text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
                 <option value="">{{ __('All cities') }}</option>
                 @foreach ($cities as $option)
                     <option value="{{ $option }}" @selected($city === $option)>{{ $option }}</option>
@@ -91,4 +89,4 @@
 
         <div class="mt-6">{{ $businesses->links() }}</div>
     @endif
-</x-public-layout>
+</x-site-layout>

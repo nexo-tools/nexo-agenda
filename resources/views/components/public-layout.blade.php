@@ -1,4 +1,10 @@
-{{-- Public storefront shell: business page, booking funnel, directory, contact.
+{{-- Public storefront shell: a business's booking page, its booking funnel and
+     the client's own booking link (/t/{token}). D8 (chrome v2): whoever opens
+     these is a client of that business, not a user of Nexo, so there is no tool
+     header — only <x-nexo-public-footer> (language, theme, «Hecho con Nexo
+     Agenda») and, for the business owner with a session, the «Editar» chip to
+     the page settings. The directory and the contact form are Nexo's own pages
+     and wear the tool chrome (site-layout).
      $title/$description/$noindex are declared props on purpose — an attribute a
      component does not declare never becomes a variable, so before this every
      storefront page silently rendered the generic site title and no SEO block. --}}
@@ -72,25 +78,15 @@
             {{ $slot }}
         </main>
 
-        <footer class="mx-auto max-w-xl px-4 pb-8 text-center text-xs text-muted">
-            <x-locale-switcher class="mb-3 justify-center" />
-            {{-- The storefront carries no ecosystem chrome (a business page is the
-                 business's, not Nexo's), so the legal links the standard puts in
-                 nexo-footer have to be repeated here — and this is exactly where
-                 they matter, since this is where a client leaves their data. --}}
-            <nav class="mb-3 flex flex-wrap justify-center gap-x-4 gap-y-1" aria-label="{{ __('Site links') }}">
-                <a href="{{ route('help') }}" class="hover:underline">{{ __('nexo.help.title') }}</a>
-                <a href="{{ route('contact') }}" class="hover:underline">{{ __('Contact') }}</a>
-                <a href="{{ route('legal.privacy') }}" class="hover:underline">{{ __('Privacy') }}</a>
-                <a href="{{ route('legal.terms') }}" class="hover:underline">{{ __('Terms') }}</a>
-            </nav>
-            @if (config('nexo.attribution.label'))
-                <a href="{{ config('nexo.attribution.url') ?: url('/') }}" class="hover:underline" rel="noopener">
-                    {{ config('nexo.attribution.label') }}
-                </a>
-            @else
-                <a href="{{ url('/') }}" class="hover:underline">{{ config('app.name') }}</a>
-            @endif
-        </footer>
+        {{-- The storefront carries no ecosystem chrome, so the legal links the
+             standard puts in nexo-footer are repeated here — and this is exactly
+             where they matter, since this is where a client leaves their data. --}}
+        <nav class="mx-auto flex max-w-xl flex-wrap justify-center gap-x-4 gap-y-1 px-4 pb-2 text-xs text-muted" aria-label="{{ __('Site links') }}">
+            <a href="{{ route('legal.privacy') }}" class="inline-flex min-h-11 items-center hover:underline">{{ __('Privacy') }}</a>
+            <a href="{{ route('legal.terms') }}" class="inline-flex min-h-11 items-center hover:underline">{{ __('Terms') }}</a>
+        </nav>
+
+        @php($ownsPage = $business !== null && auth()->check() && auth()->id() === $business->user_id)
+        <x-nexo-public-footer class="mx-auto max-w-xl px-4 pb-8" :edit-url="$ownsPage ? route('settings.edit') : null" />
     </body>
 </html>

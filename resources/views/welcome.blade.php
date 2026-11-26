@@ -39,9 +39,20 @@
     // and "sign in" next to the header's "Go to my schedule", all three ending
     // up in the same place (H-nexoagenda-12). An owner without a business yet
     // is told what the next step really is.
+    //
+    // A visitor's CTAs follow the auth mode, like the header (chrome v2,
+    // NexoChrome): in local mode the tool's own sign-up and /login; otherwise
+    // the account is a Nexo ID one, so «Create your booking page» enters
+    // through Nexo ID and comes back to the schedule (/app → the onboarding
+    // for a new owner) — its login offers «Crear cuenta», and the round trip
+    // survives the sign-up there — and «Sign in» is the header's.
     $owner = auth()->user();
+    $signUpUrl = \App\Support\NexoChrome::authMode() === 'local'
+        ? route('register')
+        : (\App\Support\NexoChrome::signInUrl('/app') ?? url('/'));
+    $signInUrl = \App\Support\NexoChrome::signInUrl() ?? url('/');
     $cta = match (true) {
-        $owner === null => ['href' => route('register'), 'label' => __('Create your booking page')],
+        $owner === null => ['href' => $signUpUrl, 'label' => __('Create your booking page')],
         $owner->business === null => ['href' => route('onboarding.create'), 'label' => __('Create your business')],
         default => ['href' => route('dashboard'), 'label' => __('Go to my schedule')],
     };
@@ -55,7 +66,7 @@
             <div class="mt-8 flex flex-wrap gap-3">
                 <a class="nexo-btn nexo-btn--primary" href="{{ $cta['href'] }}" data-landing-cta>{{ $cta['label'] }}</a>
                 @guest
-                    <a class="nexo-btn nexo-btn--ghost" href="{{ route('login') }}">{{ __('Sign in') }}</a>
+                    <a class="nexo-btn nexo-btn--ghost" href="{{ $signInUrl }}">{{ __('Sign in') }}</a>
                 @endguest
             </div>
         </div>

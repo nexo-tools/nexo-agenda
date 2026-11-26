@@ -151,6 +151,34 @@ NEXO_LEGAL_CONTACT=nexoagenda@alvarocdev.com
 # libphonenumber, stored as E.164 and shown the way their country writes them;
 # rows saved before this existed are read on display, never migrated.
 # NEXO_PHONE_COUNTRY=AR
+
+# Mail to the operator when something breaks (templates/nexo-ops): one mail per
+# distinct failure every 15 minutes, and a queued job only once it gives up.
+# Off by default; true sends them to NEXO_SUPPORT_EMAIL.
+NEXO_OPS_MAIL=false
+NEXO_SUPPORT_EMAIL=hola@alvarocdev.com
+# debug fills a shared host's disk; error keeps the log for what matters.
+LOG_LEVEL=error
+
+# Sign-in with Nexo ID, which also controls the session (nexo-sso-client v2.1).
+# Optional for a self-host (off = local accounts only). On the hosted instance
+# accounts live in Nexo ID: NEXO_AUTH_MODE=sso closes the local login,
+# registration and reset (404) and sends a guest deep link through Nexo ID.
+NEXO_SSO_ENABLED=true
+NEXO_SSO_ISSUER=https://nexoid.alvarocdev.com
+NEXO_SSO_CLIENT_ID=<the uuid issued by nexoid>
+NEXO_AUTH_MODE=sso
+NEXO_AUTH_TRANSITION_UNTIL=
+# Empty = <APP_URL>/auth/nexo/signed-out, which must be a registered redirect
+# URI of this client on Nexo ID (see «Nexo ID» below).
+NEXO_SSO_POST_LOGOUT_REDIRECT_URI=
+NEXO_SSO_BACKCHANNEL=true
+NEXO_SSO_RECHECK_MINUTES=15
+
+# Cookieless pageview beacon to the Nexo Tools hub (the CSP connect-src takes
+# its origin from the endpoint).
+NEXO_BEACON_ENABLED=true
+NEXO_BEACON_ENDPOINT=https://nexotools.alvarocdev.com/beacon
 ```
 
 > `MAIL_PORT=465` uses implicit TLS (`ssl`). If you prefer STARTTLS use
@@ -224,6 +252,23 @@ and not one confirmation, cancellation or reminder ever leaves the server.
 
 Laravel decides internally when the hourly command actually fires; the cron just
 ticks every minute.
+
+### Nexo ID (when `NEXO_SSO_ENABLED=true`)
+
+The same cron also prunes the back-channel revocations once a day
+(`nexo-sso:prune`, inline like the drain). On the Nexo ID server, register this
+client's URIs (idempotent; it prints the final state):
+
+```bash
+php artisan nexo:sso-client:update <client_id> \
+    --add-redirect=https://nexoagenda.alvarocdev.com/auth/nexo/signed-out \
+    --backchannel=https://nexoagenda.alvarocdev.com/auth/nexo/backchannel-logout
+```
+
+Order: deploy and migrate this app first (until `nexo_sso_revocations` exists
+the session guard fails open and the back-channel answers 503, which Nexo ID
+retries), then register the URIs, then empty `NEXO_SSO_POST_LOGOUT_REDIRECT_URI`
+here (a value pointing at an unregistered URI makes Nexo ID show its own page).
 
 ## 8. Verify
 

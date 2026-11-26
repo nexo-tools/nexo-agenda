@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="$professional->name">
     <x-slot:title>{{ $professional->name }}</x-slot:title>
 
     <a href="{{ route('professionals.index') }}" class="text-sm text-brand-700 hover:underline dark:text-brand-400">

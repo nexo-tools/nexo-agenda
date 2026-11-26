@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('Services')">
     <x-slot:title>{{ __('Services') }}</x-slot:title>
 
     <div class="flex items-center justify-between gap-4">

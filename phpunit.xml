@@ -30,6 +30,18 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="NEXO_SSO_ENABLED" value="true"/>
+        <!-- Pinned so the suite never depends on the developer's .env or on the
+             .env.example CI copies (nexo-sso-client v2.1): the CSP form-action
+             follows the issuer, and the auth mode decides which routes exist.
+             Tests that need an issuer or another mode set it themselves. -->
+        <env name="NEXO_SSO_ISSUER" value=""/>
+        <env name="NEXO_SSO_POST_LOGOUT_REDIRECT_URI" value=""/>
+        <env name="NEXO_AUTH_MODE" value="local"/>
+        <env name="NEXO_AUTH_TRANSITION_UNTIL" value=""/>
+        <env name="NEXO_ECOSYSTEM_CURRENT" value="nexoagenda"/>
+        <env name="NEXO_BEACON_ENABLED" value="false"/>
+        <env name="NEXO_BEACON_ENDPOINT" value="https://nexotools.alvarocdev.com/beacon"/>
+        <env name="NEXO_OPS_MAIL" value="false"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

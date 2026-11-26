@@ -9,8 +9,11 @@
      because attributes it does not declare never become variables here.
      Chrome pages get the Nexo violet; the storefront passes the business accent
      so its mobile UI never turns violet. --}}
+{{-- Tab titles (STANDARD «Títulos», PageTitleTest): «<Página> — Nexo Agenda»,
+     and the landing (`home`) «Nexo Agenda — <tagline>». The brand is the
+     registry name (NexoChrome), never APP_NAME. --}}
 <x-nexo-seo
-    :title="isset($title) ? $title.' — '.config('app.name') : config('app.name')"
+    :title="($home ?? false) ? \App\Support\NexoChrome::homeTitle() : \App\Support\NexoChrome::pageTitle($title ?? null)"
     :description="$description ?? __('Schedule, services, professionals and online bookings. Open source and self-hosted.')"
     :image="$seoImage ?? '/og-image.png'"
     :noindex="$noindex ?? false"

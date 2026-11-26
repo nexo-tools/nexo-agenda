@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="$client->client_name">
     <x-slot:title>{{ $client->client_name }}</x-slot:title>
 
     <a href="{{ route('clients.index') }}" class="text-sm text-brand-700 hover:underline dark:text-brand-400">← {{ __('Clients') }}</a>

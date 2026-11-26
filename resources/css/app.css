@@ -16,6 +16,27 @@
     display: none !important;
 }
 
+/* The header's own nav (owner-nav) has seven items, the most of any Nexo app.
+   From 768 px the shared chrome puts it in the header row (nexo-ui.css, which
+   is identical in the six apps and is not edited here), and below ~1366 px it
+   no longer fits next to the help link and the actions: the items slid under
+   each other. Here only, while it would not fit, the nav drops to a second row
+   of the same header instead — every item stays visible, nothing overlaps.
+   Under 768 px the nav lives in the phone sheet, as everywhere. */
+@media (min-width: 768px) and (max-width: 1365.98px) {
+    .nexo-header:has(> .nexo-header__nav) {
+        flex-wrap: wrap;
+        row-gap: 0.25rem;
+    }
+    .nexo-header:has(> .nexo-header__nav) > .nexo-header__nav {
+        order: 1;
+        flex-basis: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 0.25rem;
+    }
+}
+
 /* CSS-only star rating: DOM order 5→1 + row-reverse renders 1→5. */
 .rating {
     display: flex;

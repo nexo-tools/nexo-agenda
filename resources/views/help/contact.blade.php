@@ -1,4 +1,4 @@
-<x-public-layout :title="__('Contact')">
+<x-site-layout :title="__('Contact')" class="mx-auto w-full max-w-xl flex-1 px-4 py-6">
     <header class="mb-6">
         <h1 class="text-2xl font-bold">{{ __('Write to us') }}</h1>
         <p class="mt-1 text-sm text-muted">
@@ -44,4 +44,4 @@
 
         <x-button>{{ __('Send') }}</x-button>
     </form>
-</x-public-layout>
+</x-site-layout>

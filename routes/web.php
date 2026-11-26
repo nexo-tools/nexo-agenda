@@ -29,24 +29,35 @@ use App\Http\Controllers\StatsController;
 use App\Http\Controllers\WaitlistController;
 use App\Http\Middleware\EnsureBusiness;
 use App\Http\Middleware\EnsureBusinessIsPublished;
+use App\Http\Middleware\EnsureLocalAuth;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
 Route::middleware('guest')->group(function () {
-    Route::get('register', [RegisteredUserController::class, 'create'])->name('register');
-    Route::post('register', [RegisteredUserController::class, 'store'])->middleware('throttle:10,1');
-
+    // The login page stays reachable in every auth mode (it hosts «Continuar
+    // con Nexo ID»); the local credential surfaces follow NEXO_AUTH_MODE
+    // (nexo-sso-client EnsureLocalAuth): sso closes them all (404), transition
+    // sends a GET /register to Nexo ID's sign-up and keeps the password ones for
+    // accounts not linked yet. Standalone (SSO off) they are all open.
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
-    Route::post('login', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:20,1');
+    Route::post('login', [AuthenticatedSessionController::class, 'store'])
+        ->middleware([EnsureLocalAuth::class, 'throttle:20,1']);
 
-    Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
-    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
-        ->middleware('throttle:5,1')->name('password.email');
+    Route::middleware(EnsureLocalAuth::class.':register')->group(function () {
+        Route::get('register', [RegisteredUserController::class, 'create'])->name('register');
+        Route::post('register', [RegisteredUserController::class, 'store'])->middleware('throttle:10,1');
+    });
 
-    Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
-    Route::post('reset-password', [NewPasswordController::class, 'store'])
-        ->middleware('throttle:5,1')->name('password.store');
+    Route::middleware(EnsureLocalAuth::class.':password')->group(function () {
+        Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+        Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
+            ->middleware('throttle:5,1')->name('password.email');
+
+        Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+        Route::post('reset-password', [NewPasswordController::class, 'store'])
+            ->middleware('throttle:5,1')->name('password.store');
+    });
 });
 
 // Email verification. Not middleware on the dashboard on purpose (see the
@@ -156,3 +167,10 @@ Route::scopeBindings()->middleware(EnsureBusinessIsPublished::class)->group(func
         ->middleware('throttle:10,1')->name('public.waitlist');
     Route::get('{business:slug}', [PublicBookingController::class, 'business'])->name('public.business');
 });
+
+// The very last route (nexo-ui chrome v2): an unknown URL is a 404 rendered
+// inside the `web` group, so it knows who is signed in and shows the account in
+// the header. Excluded from the silent SSO attempt and the re-validation (a
+// missing file fetched with the session cookie must not spend either). A POST
+// to an unknown URL still answers the generic 405, on purpose.
+Route::fallback(fn () => abort(404))->name('fallback');

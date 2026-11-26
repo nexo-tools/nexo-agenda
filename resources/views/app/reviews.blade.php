@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('Reviews')">
     <x-slot:title>{{ __('Reviews') }}</x-slot:title>
 
     <h1 class="text-2xl font-bold">{{ __('Reviews') }}</h1>

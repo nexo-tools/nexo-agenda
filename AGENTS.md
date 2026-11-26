@@ -125,7 +125,8 @@ General standards (branding, docs, quality, language) live in the `alvaro` repo'
   `@theme` block of `resources/css/app.css`, never in a view.
 - **No inline `on*=` handlers** — the CSP has no `'unsafe-inline'`/`'unsafe-hashes'`
   for scripts, so `onchange`/`onsubmit` are dead code in production (they fail
-  silently in dev, where there is no CSP header). Use Alpine; a test enforces it.
+  silently in dev, where there is no CSP header). Use Alpine, or `data-confirm="…"`
+  for a confirmation (handled by `nexo-ui.js`); `NoInlineHandlersTest` enforces it.
 - **Buttons go through `<x-button>`** (`:href` renders an anchor); row actions use
   `.nexo-btn .nexo-btn--sm`. Focus rings and the 44px touch target live there.
 - **Never cache Eloquent models** — cache plain arrays of primitives (decision #17);
@@ -194,6 +195,47 @@ duplicate it here; append new decisions there via `docs:` commits.
 ## Accumulated context
 
 <!-- Newest first, dated. Persist non-obvious context for the next session. -->
+- **2026-11-26** — **Session v2.1 and chrome v2.1 (experiencia unificada Nexo, F3 tanda 2).**
+  Copied from the standards templates (`~/alvaro/templates/nexo-sso-client`, `nexo-ui`,
+  `nexo-ops`); the files marked identical there are byte for byte the same here — never
+  edit them locally, propose the change to the template. What a future session needs:
+  - **Nexo ID controls the session** (nexo-sso-client v2.1): `NexoSsoSessionGuard` +
+    `NexoSsoSilentLogin` + `NexoNoStore` in the `web` group, `redirectGuestsTo` →
+    `NexoAuthMode::guestRedirectUrl()`, the 419-on-logout render callback and
+    `OperatorAlerts` in `bootstrap/app.php`; `nexo-sso:prune` inline in the scheduler;
+    migration `nexo_sso_revocations`. Adaptation points: `config/nexo-sso.php` (`home` =
+    `/app`; the silent exclusions are the storefront `public.*`, `t/*`, `feeds/*` and the
+    `fallback` route — `/explorar` is no longer excluded, it is a product page now),
+    `NexoSsoUserResolver::linked()` (the `NexoIdLinked` mail) and the layout of the three
+    `resources/views/nexo-sso/*` screens (`<x-guest-layout :card="false">`).
+  - **Auth modes** (`NEXO_AUTH_MODE`): production runs `sso` (D2: 4 local accounts, none
+    verified) — the local login POST, registration and reset are 404 (`EnsureLocalAuth`),
+    a guest deep link goes through `/auth/nexo/enter?to=…`, and a new owner from Nexo ID
+    gets the user only and lands on the onboarding (`/app` → `EnsureBusiness`). `local` is
+    the self-host default. `LoginRequest` honours «Recordarme» only where
+    `NexoAuthMode::allowsRemember()` and refuses linked accounts in transition.
+  - **One header everywhere** (`<x-nexo-header>` in every layout): the owner's seven-item
+    nav (`<x-owner-nav>`) goes in its `nav` slot on every page for an owner with a
+    business, so help and legal show it too. It does not fit next to the actions below
+    ~1366 px, so `app.css` drops it to a second row there (the shared `nexo-ui.css` is
+    identical in six apps and is not edited). No loose «Cerrar sesión» anywhere: it lives in
+    the account menu and the phone sheet. Titles «<Página> — Nexo Agenda» via
+    `NexoChrome::pageTitle()` in `partials/head` (the landing passes `home`).
+  - **Layouts:** `app-layout` (panel), `guest-layout` (auth, `card` prop), `landing-layout`,
+    `error-layout`, and the new `site-layout` for Nexo's own pages (help, legal, the
+    directory and the contact form — the last two used to borrow the storefront shell).
+    `public-layout` is D8: a business's booking page, its funnel and `/t/{token}` carry no
+    tool header, only `<x-nexo-public-footer>` (plus the privacy/terms links) and the
+    «Editar» chip to `settings.edit` for the owner with a session. It still never includes
+    the beacon.
+  - **CSP:** `form-action 'self' <issuer origin>` with SSO on, `connect-src` from
+    `NEXO_BEACON_ENDPOINT` (never a fixed host), `upgrade-insecure-requests` only over
+    https; `public/.htaccess` carries the production value and the sync test compares a
+    secure request with SSO on.
+  - Verified in Chromium and WebKit against the mock Nexo ID and the nexotools hub (isolated
+    instances, sqlite in the container): deep link, 0-click entry, logout → «Cerraste sesión
+    en todo Nexo», back-channel, back button, onboarding from Nexo ID, the storefront and a
+    booking with a phone, and 320/390/1280 in both themes with the sheet and menus open.
 - **2026-11-26** — **Usability fixes from the 2026-11-24 audit (own findings, no chrome/SSO).**
   What a future session should not have to rediscover:
   - **Draft / published** (`businesses.published_at`, decision #18). New businesses are drafts;

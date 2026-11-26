@@ -30,6 +30,8 @@ const EXPECTED_TABLES = [
     // Domain
     'absences', 'bookings', 'businesses', 'feedback_reports', 'page_visits',
     'professionals', 'reviews', 'schedule_blocks', 'services', 'waitlist_entries',
+    // Nexo ID back-channel revocations (nexo-sso-client v2; kept 24 h, pruned daily)
+    'nexo_sso_revocations',
 ];
 
 /**

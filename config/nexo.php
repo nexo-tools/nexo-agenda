@@ -58,12 +58,23 @@ return [
 
     // Cookieless ecosystem analytics (opt-in). Off by default so a standalone
     // install phones nobody home; when enabled, resources/js/nexo-beacon.js
-    // sendBeacon()s an anonymous pageview to the Nexo Tools hub from the owner
-    // chrome only (never the public business storefront). See partials/beacon.
+    // posts an anonymous pageview (fetch, no credentials, no preflight) to the
+    // Nexo Tools hub from the tool chrome only — never the public business
+    // storefront. See partials/beacon (templates/nexo-ui/beacon, v2.1). The CSP
+    // connect-src takes the origin of this endpoint (SecurityHeaders).
     'beacon' => [
         'enabled' => (bool) env('NEXO_BEACON_ENABLED', false),
         'endpoint' => (string) env('NEXO_BEACON_ENDPOINT', 'https://nexotools.alvarocdev.com/beacon'),
-        'origin' => (string) env('NEXO_BEACON_ORIGIN', 'nexoagenda'),
+        // Empty = this app's registry key (nexo-ecosystem.current).
+        'origin' => env('NEXO_BEACON_ORIGIN'),
+    ],
+
+    // Shared chrome v2 (templates/nexo-ui, App\Support\NexoChrome): the route
+    // of this app's panel — where the wordmark goes with a session and what the
+    // account menu calls «Tu agenda» (lang nexo.app.panel). D9: the route
+    // itself does not change.
+    'chrome' => [
+        'panel_route' => 'dashboard',
     ],
 
 ];

@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('New appointment')">
     <x-slot:title>{{ __('New appointment') }}</x-slot:title>
 
     <a href="{{ route('dashboard') }}" class="text-sm text-brand-700 hover:underline dark:text-brand-400">← {{ __('Schedule') }}</a>
