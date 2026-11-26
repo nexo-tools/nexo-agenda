@@ -37,7 +37,7 @@
         @endif
         <x-select :label="__('Category')" name="category" :selected="$business->category"
                   :options="collect(config('nexo.categories'))->mapWithKeys(fn ($c) => [$c => __('nexo.categories.'.$c)])" />
-        <x-field :label="__('City')" name="city" :value="$business->city" required />
+        <x-city-field :value="$business->city" />
         <x-field :label="__('Address (optional)')" name="address" :value="$business->address" />
         <x-field :label="__('WhatsApp (optional)')" name="whatsapp_phone" type="tel" :value="$business->whatsapp_phone" />
 

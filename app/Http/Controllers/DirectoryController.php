@@ -34,7 +34,7 @@ class DirectoryController extends Controller
             'category' => $category,
             'city' => $city,
             'search' => $search,
-            'cities' => Business::where('in_directory', true)->published()->distinct()->orderBy('city')->pluck('city'),
+            'cities' => Business::directoryCities(),
         ]);
     }
 }

@@ -13,9 +13,9 @@
         <hr class="border-line">
 
         <x-field :label="__('Business name')" name="business_name" required />
-        <x-select :label="__('Category')" name="category"
+        <x-select :label="__('Category')" name="category" required :placeholder="__('Choose a category')"
                   :options="collect(config('nexo.categories'))->mapWithKeys(fn ($c) => [$c => __('nexo.categories.'.$c)])" />
-        <x-field :label="__('City')" name="city" required />
+        <x-city-field />
         <x-field :label="__('WhatsApp (optional)')" name="whatsapp_phone" type="tel" autocomplete="tel" />
 
         <x-button>{{ __('Create account') }}</x-button>

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -61,6 +62,25 @@ class Business extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->whereNotNull('published_at');
+    }
+
+    /**
+     * The cities the directory lists, in its own spelling: the suggestions for
+     * the city field (H-nexoagenda-14), and the directory's city filter.
+     *
+     * @return Collection<int, string>
+     */
+    public static function directoryCities(): Collection
+    {
+        /** @var Collection<int, string> $cities */
+        $cities = static::query()
+            ->where('in_directory', true)
+            ->published()
+            ->distinct()
+            ->orderBy('city')
+            ->pluck('city');
+
+        return $cities;
     }
 
     /**
