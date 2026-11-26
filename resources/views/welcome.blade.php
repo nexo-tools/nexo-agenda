@@ -16,12 +16,14 @@
         // App\Http\Requests\ServiceRequest: duration_minutes min:5 max:600.
         [__('Service duration'), __('5–600 minutes')],
         // App\Services\Availability::STEP_MINUTES.
-        [__('Booking grid'), __('Slots every 15 minutes')],
+        [__('Appointment times'), __('Every 15 minutes')],
         // ServiceRequest: max_advance_days min:1 max:365.
         [__('Booking horizon'), __('1–365 days per service')],
         // App\Models\Booking::newManagementToken — Str::random(48), and only
-        // hash('sha256', $token) reaches the database.
-        [__('Manage-booking link'), __('A 48-character token; only its SHA-256 is stored — the client creates no account')],
+        // hash('sha256', $token) reaches the database. Said the way a salon
+        // owner would say it (H-nexoagenda-13): the token and the hash are the
+        // reason it is private, not something she needs to read.
+        [__('Manage-booking link'), __('Your client gets a private link to cancel or change the appointment, with no account')],
         // App\Console\Commands\SendBookingReminders — the 24h reminder email.
         [__('Reminder'), __('Email 24 hours before the appointment')],
         // App\Http\Requests\StoreBookingRequest: name and email required, phone
@@ -32,6 +34,17 @@
     // The same answers the help center gives, in the same words — the landing
     // does not get a marketing rewrite of them.
     $faqs = array_slice((array) __('help.faqs'), 0, 4);
+
+    // Signed in, the landing has one way forward instead of "create your page"
+    // and "sign in" next to the header's "Go to my schedule", all three ending
+    // up in the same place (H-nexoagenda-12). An owner without a business yet
+    // is told what the next step really is.
+    $owner = auth()->user();
+    $cta = match (true) {
+        $owner === null => ['href' => route('register'), 'label' => __('Create your booking page')],
+        $owner->business === null => ['href' => route('onboarding.create'), 'label' => __('Create your business')],
+        default => ['href' => route('dashboard'), 'label' => __('Go to my schedule')],
+    };
 @endphp
 
 <x-landing-layout>
@@ -40,8 +53,10 @@
             <h1 class="max-w-2xl text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{{ __('Take bookings for your business in minutes.') }}</h1>
             <p class="mt-5 max-w-xl text-lg text-muted">{{ __('Your own booking page — no commissions, and your clients don\'t need an account.') }}</p>
             <div class="mt-8 flex flex-wrap gap-3">
-                <a class="nexo-btn nexo-btn--primary" href="{{ route('register') }}">{{ __('Create your booking page') }}</a>
-                <a class="nexo-btn nexo-btn--ghost" href="{{ route('login') }}">{{ __('Sign in') }}</a>
+                <a class="nexo-btn nexo-btn--primary" href="{{ $cta['href'] }}" data-landing-cta>{{ $cta['label'] }}</a>
+                @guest
+                    <a class="nexo-btn nexo-btn--ghost" href="{{ route('login') }}">{{ __('Sign in') }}</a>
+                @endguest
             </div>
         </div>
     </section>
@@ -128,7 +143,7 @@
 
     <section data-landing-section="cierre">
         <div class="mx-auto max-w-4xl px-6">
-            <a class="nexo-btn nexo-btn--primary" href="{{ route('register') }}">{{ __('Create your booking page') }}</a>
+            <a class="nexo-btn nexo-btn--primary" href="{{ $cta['href'] }}" data-landing-cta>{{ $cta['label'] }}</a>
         </div>
     </section>
 </x-landing-layout>
