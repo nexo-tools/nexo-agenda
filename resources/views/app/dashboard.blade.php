@@ -98,18 +98,20 @@
                                 @endif
 
                                 @if ($booking->status === \App\Enums\BookingStatus::Confirmed)
-                                    <div class="mt-2 flex gap-1">
+                                    {{-- Wraps as whole buttons, never inside one: between 1100 and 1280 px
+                                         a card is narrow enough that «No vino» broke onto two lines. --}}
+                                    <div class="mt-2 flex flex-wrap gap-1" data-booking-actions>
                                         <form method="POST" action="{{ route('bookings.status', $booking) }}">
                                             @csrf @method('PATCH')
                                             <input type="hidden" name="status" value="attended">
-                                            <button class="nexo-btn nexo-btn--sm text-success hover:bg-success-subtle">
+                                            <button class="nexo-btn nexo-btn--sm whitespace-nowrap text-success hover:bg-success-subtle">
                                                 <x-icon name="check" /> {{ __('Attended') }}
                                             </button>
                                         </form>
                                         <form method="POST" action="{{ route('bookings.status', $booking) }}">
                                             @csrf @method('PATCH')
                                             <input type="hidden" name="status" value="no_show">
-                                            <button class="nexo-btn nexo-btn--sm text-danger hover:bg-danger-subtle">
+                                            <button class="nexo-btn nexo-btn--sm whitespace-nowrap text-danger hover:bg-danger-subtle">
                                                 <x-icon name="x" /> {{ __('Didn\'t show') }}
                                             </button>
                                         </form>
@@ -117,7 +119,7 @@
                                               x-data x-on:submit="if (! confirm(@js(__('Cancel this appointment?')))) $event.preventDefault()">
                                             @csrf @method('PATCH')
                                             <input type="hidden" name="status" value="cancelled">
-                                            <button class="nexo-btn nexo-btn--sm text-muted hover:bg-bg-subtle">
+                                            <button class="nexo-btn nexo-btn--sm whitespace-nowrap text-muted hover:bg-bg-subtle">
                                                 {{ __('Cancel') }}
                                             </button>
                                         </form>

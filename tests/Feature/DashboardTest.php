@@ -36,6 +36,24 @@ it('shows the day bookings grouped by professional', function () {
         ->assertSee('Corte');
 });
 
+it('wraps a booking\'s actions as whole buttons, so «No vino» never breaks onto two lines', function () {
+    Booking::factory()->for($this->business)->create([
+        'professional_id' => $this->professional->id,
+        'service_id' => $this->service->id,
+        'status' => BookingStatus::Confirmed,
+        'starts_at' => '2026-07-20 13:00:00',
+        'ends_at' => '2026-07-20 13:30:00',
+    ]);
+
+    $html = (string) $this->actingAs($this->owner)->get('/app?date=2026-07-20')->assertOk()->getContent();
+    $row = (string) str($html)->match('/<div[^>]*data-booking-actions[^>]*>.*?<\/div>/s');
+
+    // Between 1100 and 1280 px the card is narrow: the row wraps between
+    // buttons, and no button wraps inside itself.
+    expect($row)->toMatch('/class="[^"]*\bflex-wrap\b[^"]*"[^>]*data-booking-actions/')
+        ->and(preg_match_all('/<button class="[^"]*\bwhitespace-nowrap\b/', $row))->toBe(3);
+});
+
 it('shows a week overview', function () {
     Booking::factory()->for($this->business)->create([
         'professional_id' => $this->professional->id,
