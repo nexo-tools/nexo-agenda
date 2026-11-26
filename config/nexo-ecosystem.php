@@ -17,7 +17,7 @@ return [
     // in `tools` below. When copying into a tool, replace the default with that
     // tool's own key ('nexolinks', 'nexoid', …); null only for a standalone
     // self-host with no ecosystem identity.
-    'current' => env('NEXO_ECOSYSTEM_CURRENT', 'nexotools'),
+    'current' => env('NEXO_ECOSYSTEM_CURRENT', 'nexoagenda'),
 
     // Portada (non-dev entry point) and the developer entry points.
     'hub_url' => env('NEXO_HUB_URL', 'https://nexotools.alvarocdev.com'),

@@ -211,6 +211,9 @@ duplicate it here; append new decisions there via `docs:` commits.
     a Nexo ID», no «proveedor de identidad», «unir» in Spanish (`NexoSsoWiringTest`).
   - `partials/head` passes the registry brand as `og:site_name` (it was `APP_NAME`): the
     template's brand tests (`NexoSsoApp`) check that no screen shows `APP_NAME`.
+  - `config/nexo-ecosystem.php` defaults `current` to `nexoagenda` again (the v2.1 copy had
+    brought the template's `nexotools`; only `NEXO_ECOSYSTEM_CURRENT` hid it):
+    `EcosystemRegistryTest`.
   - The booking cards' actions wrap as whole buttons (`flex-wrap` + `whitespace-nowrap`):
     at 1100–1280 px «No vino» used to break onto two lines.
 - **2026-11-26** — **Session v2.1 and chrome v2.1 (experiencia unificada Nexo, F3 tanda 2).**
