@@ -24,6 +24,12 @@ return [
         'soporte', 'status', 't', 'terminos', 'turnos', 'www',
     ],
 
+    // The country the phone fields' selector starts on (ISO 3166-1 alpha-2):
+    // the client's phone on a booking and the business's WhatsApp. A number
+    // typed without "+" is read as one of this country's; people elsewhere
+    // pick theirs. An unknown code falls back to AR (App\Support\Phone).
+    'phone_country' => strtoupper((string) env('NEXO_PHONE_COUNTRY', 'AR')),
+
     // Powered-by attribution shown in the footers. Canonical ecosystem contract
     // (same name/shape across every Nexo tool): NEXO_ATTRIBUTION_LABEL / _URL.
     'attribution' => [

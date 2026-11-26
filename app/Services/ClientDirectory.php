@@ -18,6 +18,12 @@ class ClientDirectory
      */
     public function forBusiness(Business $business, ?string $search = null): Collection
     {
+        // Phones are stored as E.164 since 2026-11-26 ("+541123456789"), so a
+        // search typed the way people write numbers ("11 2345-6789") is also
+        // tried as bare digits.
+        $digits = (string) preg_replace('/\D+/', '', (string) $search);
+        $digits = strlen($digits) >= 4 && $digits !== $search ? $digits : null;
+
         return DB::table('bookings')
             ->where('business_id', $business->id)
             ->selectRaw('COALESCE(client_email, client_phone, client_name) AS aggregate_key')
@@ -32,7 +38,8 @@ class ClientDirectory
             ->when($search, fn ($query) => $query->where(fn ($q) => $q
                 ->where('client_name', 'like', "%{$search}%")
                 ->orWhere('client_email', 'like', "%{$search}%")
-                ->orWhere('client_phone', 'like', "%{$search}%")))
+                ->orWhere('client_phone', 'like', "%{$search}%")
+                ->when($digits, fn ($q) => $q->orWhere('client_phone', 'like', "%{$digits}%"))))
             ->groupBy('aggregate_key')
             ->orderByDesc('last_visit')
             ->get()

@@ -19,7 +19,7 @@
 
     @if ($booking->client_phone)
         <p class="nexo-muted" style="margin:0 0 16px; font-size:14px; line-height:1.6; color:#71717a;">
-            {{ $booking->client_phone }}@if ($booking->client_email) · {{ $booking->client_email }}@endif
+            {{ \App\Support\Phone::present($booking->client_phone)['display'] }}@if ($booking->client_email) · {{ $booking->client_email }}@endif
         </p>
     @endif
 

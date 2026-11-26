@@ -24,7 +24,7 @@
 
             <x-field :label="__('Client name')" name="client_name" required />
             <x-field :label="__('Email (optional)')" name="client_email" type="email" />
-            <x-field :label="__('Phone (optional)')" name="client_phone" type="tel" />
+            <x-phone-field :label="__('Phone (optional)')" name="client_phone" />
             <x-field :label="__('Note (optional)')" name="note" />
 
             <p class="text-xs text-muted">

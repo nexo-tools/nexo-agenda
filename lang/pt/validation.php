@@ -40,6 +40,8 @@ return [
         'client_name' => 'nome',
         'client_email' => 'email',
         'client_phone' => 'telefone',
+        'client_phone_country' => 'país do telefone',
+        'whatsapp_phone_country' => 'país do WhatsApp',
         'note' => 'observação',
         'type' => 'tipo',
         'message' => 'mensagem',

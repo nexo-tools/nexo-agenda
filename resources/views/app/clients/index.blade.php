@@ -41,7 +41,7 @@
                                 @endif
                             </p>
                             <p class="text-sm text-muted">
-                                {{ $client->email ?? $client->phone ?? '—' }}
+                                {{ $client->email ?? ($client->phone ? \App\Support\Phone::present($client->phone)['display'] : '—') }}
                             </p>
                         </div>
                         <p class="text-sm text-muted">

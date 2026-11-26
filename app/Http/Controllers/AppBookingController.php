@@ -7,6 +7,7 @@ use App\Mail\BookingCancelled;
 use App\Mail\BookingConfirmed;
 use App\Models\Booking;
 use App\Services\WaitlistNotifier;
+use App\Support\Phone;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,9 +42,10 @@ class AppBookingController extends Controller
             'time' => ['required', 'date_format:H:i'],
             'client_name' => ['required', 'string', 'max:255'],
             'client_email' => ['nullable', 'email', 'max:255'],
-            'client_phone' => ['nullable', 'string', 'max:30'],
+            ...Phone::rules('client_phone', $request),
             'note' => ['nullable', 'string', 'max:500'],
-        ]);
+        ], Phone::messages('client_phone'));
+        $clientPhone = Phone::fromRequest($request, 'client_phone');
 
         $service = $business->services()->findOrFail($validated['service_id']);
         $professional = $business->professionals()->findOrFail($validated['professional_id']);
@@ -51,7 +53,7 @@ class AppBookingController extends Controller
         $end = $start->addMinutes($service->duration_minutes);
         $token = Booking::newManagementToken();
 
-        $booking = DB::transaction(function () use ($business, $service, $professional, $validated, $start, $end, $token): ?Booking {
+        $booking = DB::transaction(function () use ($business, $service, $professional, $validated, $clientPhone, $start, $end, $token): ?Booking {
             $professional->bookings()->lockForUpdate()->get();
 
             // Owners can book outside public rules (walk-ins, favors); only real
@@ -71,7 +73,7 @@ class AppBookingController extends Controller
                 'service_id' => $service->id,
                 'client_name' => $validated['client_name'],
                 'client_email' => $validated['client_email'] ?? null,
-                'client_phone' => $validated['client_phone'] ?? null,
+                'client_phone' => $clientPhone,
                 'note' => $validated['note'] ?? null,
                 'starts_at' => $start->utc(),
                 'ends_at' => $end->utc(),

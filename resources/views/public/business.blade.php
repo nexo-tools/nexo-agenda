@@ -86,12 +86,21 @@
         @if ($business->address)
             <p><x-icon name="home" /> {{ $business->address }}</p>
         @endif
+        {{-- Read with libphonenumber (App\Support\Phone): "11 2345-6789" used to
+             become wa.me/1123456789, which opens nobody. A plain landline gets a
+             call link instead of a WhatsApp that cannot exist. --}}
         @if ($business->whatsapp_phone)
-            <p>
-                <a href="https://wa.me/{{ preg_replace('/\D/', '', $business->whatsapp_phone) }}"
-                   class="text-brand-700 hover:underline dark:text-brand-400" rel="noopener">
-                    <x-icon name="phone" /> WhatsApp
-                </a>
+            @php($phone = \App\Support\Phone::present($business->whatsapp_phone))
+            <p data-business-phone>
+                @if ($phone['whatsapp'])
+                    <a href="{{ $phone['whatsapp'] }}" class="text-brand-700 hover:underline dark:text-brand-400" rel="noopener noreferrer">
+                        <x-icon name="phone" /> WhatsApp · {{ $phone['display'] }}
+                    </a>
+                @else
+                    <a href="{{ $phone['tel'] }}" class="text-brand-700 hover:underline dark:text-brand-400">
+                        <x-icon name="phone" /> {{ $phone['display'] }}
+                    </a>
+                @endif
             </p>
         @endif
     </div>

@@ -8,7 +8,7 @@
     </h1>
     <p style="margin:0 0 4px; font-size:15px; line-height:1.6;">
         {{ __(':client booked an appointment.', ['client' => $booking->client_name]) }}
-        @if ($booking->client_phone) · {{ $booking->client_phone }} @endif
+        @if ($booking->client_phone) · {{ \App\Support\Phone::present($booking->client_phone)['display'] }} @endif
         @if ($booking->client_email) · {{ $booking->client_email }} @endif
     </p>
 

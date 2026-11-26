@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,7 +27,7 @@ class BusinessSettingsRequest extends FormRequest
             'category' => ['required', Rule::in(config('nexo.categories'))],
             'city' => ['required', 'string', 'max:120'],
             'address' => ['nullable', 'string', 'max:255'],
-            'whatsapp_phone' => ['nullable', 'string', 'max:30'],
+            ...Phone::rules('whatsapp_phone', $this),
             'description' => ['nullable', 'string', 'max:500'],
             'brand_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp,svg', 'max:1024'],
@@ -39,6 +40,7 @@ class BusinessSettingsRequest extends FormRequest
     public function messages(): array
     {
         return [
+            ...Phone::messages('whatsapp_phone'),
             'slug.regex' => __('Use only lowercase letters, numbers and hyphens (no spaces or accents).'),
             'slug.not_in' => __('That address is reserved. Choose another one.'),
             'slug.unique' => __('That address is already taken. Choose another one.'),

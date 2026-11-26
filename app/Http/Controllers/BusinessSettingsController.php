@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\BusinessSettingsRequest;
+use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -22,8 +23,9 @@ class BusinessSettingsController extends Controller
         $business = $request->user()->business;
 
         $data = $request->safe()->only([
-            'name', 'category', 'city', 'address', 'whatsapp_phone', 'description', 'brand_color',
+            'name', 'category', 'city', 'address', 'description', 'brand_color',
         ]);
+        $data['whatsapp_phone'] = Phone::fromRequest($request, 'whatsapp_phone');
         $data['in_directory'] = $request->boolean('in_directory');
 
         if (! $business->isPublished() && $request->filled('slug')) {

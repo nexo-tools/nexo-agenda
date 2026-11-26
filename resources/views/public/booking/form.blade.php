@@ -23,7 +23,8 @@
 
         <x-field :label="__('Name')" name="client_name" required autocomplete="name" />
         <x-field :label="__('Email')" name="client_email" type="email" required autocomplete="email" />
-        <x-field :label="__('Phone (optional)')" name="client_phone" type="tel" autocomplete="tel" />
+        <x-phone-field :label="__('Phone (optional)')" name="client_phone"
+                       :hint="__('Only the business sees it, in case they need to reach you.')" />
         <x-field :label="__('Note for the business (optional)')" name="note" />
 
         <p class="text-xs text-muted">

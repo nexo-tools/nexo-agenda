@@ -89,10 +89,8 @@
                                 <p class="mt-1">
                                     {{ $booking->client_name }} · {{ $booking->service->name }}
                                     @if ($booking->client_phone)
-                                        <a href="https://wa.me/{{ preg_replace('/\D/', '', $booking->client_phone) }}?text={{ urlencode(__('Hi :name, a reminder of your :service appointment on :date at :time at :business. See you there!', ['name' => $booking->client_name, 'service' => $booking->service->name, 'date' => $booking->starts_at->setTimezone($tz)->isoFormat('dddd D/M'), 'time' => $booking->starts_at->setTimezone($tz)->format('H:i'), 'business' => $business->name])) }}"
-                                           class="ml-1 text-brand-700 hover:underline dark:text-brand-400" rel="noopener" target="_blank">
-                                            <x-icon name="phone" /> WhatsApp
-                                        </a>
+                                        <x-phone :number="$booking->client_phone" class="mt-0.5 text-xs"
+                                                 :message="__('Hi :name, a reminder of your :service appointment on :date at :time at :business. See you there!', ['name' => $booking->client_name, 'service' => $booking->service->name, 'date' => $booking->starts_at->setTimezone($tz)->isoFormat('dddd D/M'), 'time' => $booking->starts_at->setTimezone($tz)->format('H:i'), 'business' => $business->name])" />
                                     @endif
                                 </p>
                                 @if ($booking->note)

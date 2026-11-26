@@ -145,6 +145,12 @@ NEXO_ATTRIBUTION_LABEL="powered by alvarocdev.com"
 # clients booking with each business), so its controller has to be identifiable.
 NEXO_LEGAL_OPERATOR="Alvaro C."
 NEXO_LEGAL_CONTACT=nexoagenda@alvarocdev.com
+
+# Optional. The country every phone field starts on (ISO code, default AR): the
+# client's phone on a booking and the business's WhatsApp. Numbers are read with
+# libphonenumber, stored as E.164 and shown the way their country writes them;
+# rows saved before this existed are read on display, never migrated.
+# NEXO_PHONE_COUNTRY=AR
 ```
 
 > `MAIL_PORT=465` uses implicit TLS (`ssl`). If you prefer STARTTLS use

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\Business;
 use App\Models\User;
+use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +25,8 @@ class RegisteredUserController extends Controller
             $user = User::create($request->safe()->only(['name', 'email', 'password']));
 
             $user->business()->create([
-                ...$request->safe()->only(['category', 'city', 'whatsapp_phone']),
+                ...$request->safe()->only(['category', 'city']),
+                'whatsapp_phone' => Phone::fromRequest($request, 'whatsapp_phone'),
                 'name' => $request->string('business_name'),
                 'slug' => Business::uniqueSlugFor($request->string('business_name')->toString()),
             ]);

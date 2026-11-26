@@ -41,6 +41,8 @@ return [
         'client_name' => 'nombre',
         'client_email' => 'email',
         'client_phone' => 'teléfono',
+        'client_phone_country' => 'país del teléfono',
+        'whatsapp_phone_country' => 'país del WhatsApp',
         'note' => 'nota',
         'type' => 'tipo',
         'message' => 'mensaje',

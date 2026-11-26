@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\OnboardingRequest;
 use App\Models\Business;
+use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -30,7 +31,8 @@ class OnboardingController extends Controller
 
         // Mirrors RegisteredUserController's business creation.
         $user->business()->create([
-            ...$request->safe()->only(['category', 'city', 'whatsapp_phone']),
+            ...$request->safe()->only(['category', 'city']),
+            'whatsapp_phone' => Phone::fromRequest($request, 'whatsapp_phone'),
             'name' => $request->string('business_name'),
             'slug' => Business::uniqueSlugFor($request->string('business_name')->toString()),
         ]);

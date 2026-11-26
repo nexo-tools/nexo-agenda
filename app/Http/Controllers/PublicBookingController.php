@@ -132,7 +132,7 @@ class PublicBookingController extends Controller
                 'service_id' => $service->id,
                 'client_name' => $request->validated('client_name'),
                 'client_email' => $request->validated('client_email'),
-                'client_phone' => $request->validated('client_phone') ?: null,
+                'client_phone' => $request->clientPhone(),
                 // The language this person booked in. Everything sent later is
                 // triggered by somebody else (the owner cancels) or by nobody
                 // (the reminder runs from a command), so there is no request to

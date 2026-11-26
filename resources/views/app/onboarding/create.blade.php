@@ -41,7 +41,7 @@
         <x-select :label="__('Category')" name="category" required :placeholder="__('Choose a category')"
                   :options="collect(config('nexo.categories'))->mapWithKeys(fn ($c) => [$c => __('nexo.categories.'.$c)])" />
         <x-city-field />
-        <x-field :label="__('WhatsApp (optional)')" name="whatsapp_phone" type="tel" autocomplete="tel" />
+        <x-phone-field :label="__('WhatsApp (optional)')" name="whatsapp_phone" :hint="__('It shows on your booking page so clients can write to you.')" />
 
         <x-button>{{ __('Create business') }}</x-button>
     </form>

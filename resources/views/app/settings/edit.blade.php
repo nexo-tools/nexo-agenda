@@ -39,7 +39,7 @@
                   :options="collect(config('nexo.categories'))->mapWithKeys(fn ($c) => [$c => __('nexo.categories.'.$c)])" />
         <x-city-field :value="$business->city" />
         <x-field :label="__('Address (optional)')" name="address" :value="$business->address" />
-        <x-field :label="__('WhatsApp (optional)')" name="whatsapp_phone" type="tel" :value="$business->whatsapp_phone" />
+        <x-phone-field :label="__('WhatsApp (optional)')" name="whatsapp_phone" :value="$business->whatsapp_phone" :hint="__('It shows on your booking page so clients can write to you.')" />
 
         <div>
             <label for="description" class="mb-1 block text-sm font-medium">{{ __('Description (optional)') }}</label>
