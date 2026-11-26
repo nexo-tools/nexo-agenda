@@ -80,7 +80,16 @@ document.addEventListener('alpine:init', () => {
       if (this.open) { this.close(); return; }
       this.open = true;
       if (this.modal) document.documentElement.classList.add('nexo-sheet-open');
-      this.$nextTick(() => this.focusItem(0));
+      this.$nextTick(() => this.focusFirstWhenShown());
+    },
+    // x-show without a transition reveals the panel on a later task (Alpine's
+    // setTimeout), and WebKit runs it after $nextTick: the panel was still
+    // display:none, there was nothing to focus, and the focus stayed on the
+    // trigger behind the sheet. Retry for a few frames until it is shown.
+    focusFirstWhenShown(frames = 10) {
+      if (!this.open) return;
+      if (this.items().length) { this.focusItem(0); return; }
+      if (frames > 0) requestAnimationFrame(() => this.focusFirstWhenShown(frames - 1));
     },
     close({ restoreFocus = true } = {}) {
       if (!this.open) return;

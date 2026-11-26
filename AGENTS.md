@@ -198,7 +198,13 @@ duplicate it here; append new decisions there via `docs:` commits.
 - **2026-11-26** — **Session v2.1 and chrome v2.1 (experiencia unificada Nexo, F3 tanda 2).**
   Copied from the standards templates (`~/alvaro/templates/nexo-sso-client`, `nexo-ui`,
   `nexo-ops`); the files marked identical there are byte for byte the same here — never
-  edit them locally, propose the change to the template. What a future session needs:
+  edit them locally, propose the change to the template. Two exceptions, each proposed
+  to the template with its patch: `tests/Feature/Nexo/OperatorAlertTest.php` is the
+  Pint-normalized copy (imports instead of fully qualified names, as in the other tools),
+  and `resources/js/nexo-ui.js` moves the focus into the phone sheet in WebKit too (the
+  template's focus ran before Alpine showed the sheet, so Safari left it on the button
+  behind it). Once the template has them, the copies are identical again. What a future
+  session needs:
   - **Nexo ID controls the session** (nexo-sso-client v2.1): `NexoSsoSessionGuard` +
     `NexoSsoSilentLogin` + `NexoNoStore` in the `web` group, `redirectGuestsTo` →
     `NexoAuthMode::guestRedirectUrl()`, the 419-on-logout render callback and

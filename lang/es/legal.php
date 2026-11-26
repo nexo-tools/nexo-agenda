@@ -48,7 +48,7 @@ return [
             ],
             [
                 'h' => 'Métricas sin cookies',
-                'p' => 'Contamos cuántas personas distintas vieron la página de un negocio con una huella que se calcula con la fecha del día y se descarta: no guardamos tu IP ni tu navegador, y la huella de hoy no se puede comparar con la de mañana. No sabemos quién sos ni podemos seguirte entre sitios.',
+                'p' => 'Contamos cuántas personas distintas vieron la página de un negocio con una huella que se calcula con la fecha del día y se descarta: no guardamos tu IP ni tu navegador, y la huella de hoy no se puede comparar con la de mañana. No sabemos quién eres ni podemos seguirte entre sitios.',
             ],
             [
                 'h' => 'Contador del ecosistema',

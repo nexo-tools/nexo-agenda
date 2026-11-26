@@ -124,6 +124,11 @@ it('puts the schedule\'s own navigation in the header of every page for an owner
             ->and($html)->toContain('href="'.route('services.index').'"');
     }
 
+    // The 404 too: it renders inside `web` (Route::fallback), with the session.
+    $html = (string) $this->get('/no-existe/en-ningun-lado')->assertNotFound()->getContent();
+    expect($html)->toContain('class="nexo-header__nav"')
+        ->and($html)->toContain('href="'.route('services.index').'"');
+
     // An owner still in the onboarding has nowhere to go but the first step.
     $this->actingAs(User::factory()->create());
     expect((string) $this->get(route('help'))->getContent())->not->toContain('data-nexo-sheet-nav');
