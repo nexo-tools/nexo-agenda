@@ -3,13 +3,11 @@
 use App\Http\Middleware\NexoSsoSilentLogin;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
-use App\Mail\OperatorAlert;
+use App\Support\OperatorAlerts;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Mail;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -33,29 +31,20 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // Something broke and nobody is watching: this ecosystem has no error
         // tracker by design (a third party observing users contradicts the
-        // product), so the operator hears about a 500 by mail. Deduped by
-        // exception identity for 15 minutes — a loop must not flood an inbox
-        // until its owner stops reading it. See templates/nexo-ops/README.md.
-        $exceptions->report(function (Throwable $e): void {
-            // Off unless the operator turned it on — which is also what keeps
-            // a suite quiet, since the flag is false in the testing env.
-            if (! config('nexo.ops_mail', false)) {
-                return;
-            }
-
-            $recipient = (string) config('nexo.support_email');
-            if ($recipient === '') {
-                return;
-            }
-
-            $key = 'ops-mail:'.sha1($e::class.'|'.$e->getFile().'|'.$e->getLine());
-            if (! Cache::add($key, true, now()->addMinutes(15))) {
-                return;
-            }
-
-            Mail::to($recipient)->queue(OperatorAlert::fromThrowable($e, request()?->fullUrl()));
-        });
+        // product), so the operator hears about it by mail. Deduped by
+        // exception identity for 15 minutes, and a queued job only once it
+        // gives up — never on an attempt that is retried and then works (a
+        // booking mail whose SMTP hiccup the next attempt delivers is not
+        // news). The queue half is wired in ->booted() below. See
+        // templates/nexo-ops/README.md.
+        $exceptions->report(fn (Throwable $e) => OperatorAlerts::report($e));
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*'),
         );
-    })->create();
+    })
+    // The other half of the operator alert: a queued job's attempts are
+    // remembered and its final failure is the one that mails. Registered here,
+    // not in the exception callback, so the listeners exist before the first
+    // job runs whether or not the handler has been resolved yet.
+    ->booted(fn (Application $app) => OperatorAlerts::listen($app['events']))
+    ->create();
