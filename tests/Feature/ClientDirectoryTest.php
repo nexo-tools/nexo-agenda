@@ -36,13 +36,16 @@ it('aggregates bookings into clients by email', function () {
 });
 
 it('searches clients', function () {
-    makeBooking(['client_name' => 'Juan', 'client_email' => 'juan@example.com']);
-    makeBooking(['client_name' => 'Ana', 'client_email' => 'ana@example.com']);
+    // Names no factory makes up: the page also shows the owner, the business and the professional, which
+    // Faker (es_AR) names at random — a bare «Ana» turned up in ~3% of runs and failed the CI on 2026-11-27.
+    makeBooking(['client_name' => 'Juan Buscado', 'client_email' => 'juan@example.com']);
+    makeBooking(['client_name' => 'Ana Filtrada', 'client_email' => 'ana@example.com']);
 
     $this->actingAs($this->owner)
         ->get('/app/clients?q=juan')
-        ->assertSee('Juan')
-        ->assertDontSee('Ana');
+        ->assertSee('Juan Buscado')
+        ->assertDontSee('Ana Filtrada')
+        ->assertDontSee('ana@example.com');
 });
 
 it('shows a client history scoped to the business', function () {
