@@ -195,6 +195,17 @@ duplicate it here; append new decisions there via `docs:` commits.
 ## Accumulated context
 
 <!-- Newest first, dated. Persist non-obvious context for the next session. -->
+- **2026-11-26** — **nexo-sso-client v2.3** (after the F3 deploy; copied whole, byte-identical to the
+  template outside the adaptation points). `GET /auth/nexo/enter` answers a guest with a page of this origin that
+  jumps to Nexo ID (`resources/views/nexo-sso/handoff.blade.php`: meta refresh + a «Continuar» link that
+  shows after 3 s and goes back through `enter` with `direct=1`, a plain 302 with a state of its own; no
+  script, no stylesheet; `no-store`) instead of a 302. WebKit mishandled that
+  cross-origin redirect inside «atrás» after «Cerrar sesión»: between different sites it stalled; within
+  one site and with COOP it showed Nexo ID's login under this address and CSP, unstyled — the only red
+  of the F3 production e2e. Only an absolute http(s) authorize URL goes into the page (else the friendly
+  «temporarily unavailable»). New string «Iniciando sesión con Nexo ID…» (es, pt); «Continuar» was already translated.
+  AC-ENTER-7 in the template suite; the template README («v2.3») has the why and
+  `alvaro/inbox/experiencia-unificada/f3/safari-atras/` the reproduction and the verification.
 - **2026-11-26** — **Templates v2.2 (experiencia unificada Nexo, F3 tanda 3).** nexo-ui,
   nexo-ops and nexo-sso-client v2.2 copied in; every file the templates mark identical is
   byte for byte the same again (no local exceptions left). What changed for Agenda:
