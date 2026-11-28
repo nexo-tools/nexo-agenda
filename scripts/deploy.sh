@@ -3,13 +3,40 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-php artisan down --retry=30 || true
-
 # Deploy exactly the commit CI tested (DEPLOY_SHA, passed by deploy.yml), or the
 # tip of main when run by hand. --ff-only: a SHA older than HEAD is a no-op, never
-# a rollback, and a server tree that diverged from main fails loudly.
+# a rollback. Checked here, while the app is still up: a SHA this server does not
+# have even after the fetch, or a server tree that diverged from it, exits before
+# `artisan down` instead of leaving the app in 503.
 git fetch origin main
-git merge --ff-only "${DEPLOY_SHA:-origin/main}"
+target="${DEPLOY_SHA:-origin/main}"
+if ! git cat-file -e "${target}^{commit}" 2>/dev/null; then
+  echo "✗ $target is not a commit this server has, even after fetching main. Nothing changed; the app stays up."
+  exit 1
+fi
+if ! git merge-base --is-ancestor HEAD "$target" && ! git merge-base --is-ancestor "$target" HEAD; then
+  echo "✗ The server tree ($(git rev-parse --short HEAD)) diverged from $target: no fast-forward. Nothing changed; the app stays up."
+  exit 1
+fi
+
+# From here on the app is dark, so ANY failure must bring it back (same trap as
+# nexoevents' deploy.sh). Without it, `set -e` aborting on a dirty tracked file,
+# a failed composer install or a bad migration exits before `artisan up` and
+# leaves the site in maintenance mode until someone runs it by hand.
+cleanup() {
+    code=$?
+    if [ "$code" -ne 0 ]; then
+        echo
+        echo "✗ Deploy failed (exit $code). Bringing the app back up rather than leaving it dark."
+        php artisan up || true
+    fi
+    exit "$code"
+}
+trap cleanup EXIT
+
+php artisan down --retry=30 || true
+
+git merge --ff-only "$target"
 # --no-scripts: shared hosts often disable proc_open, which Composer
 # needs to run post-install scripts; we run package:discover directly.
 composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
@@ -41,5 +68,13 @@ php artisan view:cache
 php artisan cache:clear
 
 php artisan up
+
+# Tripwire: the code left on the server must be the commit deploy.yml built (or a
+# newer one, when the server was already ahead). Anything else means the build in
+# public/build and the code do not match, so the deploy fails loudly.
+if [ -n "${DEPLOY_SHA:-}" ] && ! git merge-base --is-ancestor "$DEPLOY_SHA" HEAD; then
+  echo "✗ HEAD is $(git rev-parse --short HEAD), not $DEPLOY_SHA nor a descendant of it: the build and the code do not match."
+  exit 1
+fi
 
 echo "✓ Deployed $(git rev-parse --short HEAD)"

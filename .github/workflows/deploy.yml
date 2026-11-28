@@ -11,63 +11,80 @@ on:
     branches: [main]
   workflow_dispatch:
 
-concurrency: production
-
 jobs:
-  # Deploy the tip of main or nothing. Two quick pushes run two CIs at once; if
-  # the older one finishes last, its deploy would rsync its older public/build
-  # over the newer one while deploy.sh leaves the newer code in place (the
-  # fast-forward to an older SHA is a no-op), so old CSS/JS would serve new code.
-  # The newer commit has its own CI → deploy coming, so the older one steps aside.
-  tip:
-    name: Still the tip of main?
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
-    runs-on: ubuntu-latest
-    outputs:
-      current: ${{ steps.tip.outputs.current }}
-    steps:
-      - id: tip
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-        run: |
-          tip="$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)"
-          if [ "$tip" = "$DEPLOY_SHA" ]; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "::error::$DEPLOY_SHA is not the tip of main ($tip). Dispatch the deploy from main."
-            exit 1
-          else
-            echo "::notice::main moved on to $tip; its own CI run deploys it. Skipping $DEPLOY_SHA."
-            echo "current=false" >> "$GITHUB_OUTPUT"
-          fi
-
   deploy:
     name: Build & deploy to production
-    needs: tip
-    if: needs.tip.outputs.current == 'true'
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
-    env:
-      # Exactly the commit CI tested: the build below and the server's
-      # fast-forward (scripts/deploy.sh) both use it.
-      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    # On the job, not the workflow: a PR-triggered or red-CI run is skipped by the
+    # `if` above and never takes a place in the group.
+    concurrency: production
+    # actions: read lets the tip step below read the CI runs of main's tip.
+    permissions:
+      contents: read
+      actions: read
     steps:
+      # Deploy the tip of main or nothing. Two quick pushes run two CIs at once; if
+      # the older one finishes last, its deploy would rsync its older public/build
+      # over the newer one while deploy.sh leaves the newer code in place (the
+      # fast-forward to an older SHA is a no-op), so old CSS/JS would serve new code.
+      # When main moved on, the tip's own deploy may already be gone: the group
+      # keeps one pending run and a newer queued run cancels it. So if the tip's CI
+      # is already green, this run deploys the tip instead; if it is still running
+      # (or red), its own CI → deploy is still to come (or nothing ships), and this
+      # run steps aside. It is the first step of this job, not a job of its own, so
+      # "Re-run failed jobs" asks again instead of reusing an old answer.
+      - name: Still the tip of main?
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          tip="$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)"
+          if [ "$tip" = "$RUN_SHA" ]; then
+            echo "sha=$tip" >> "$GITHUB_OUTPUT"
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "::error::$RUN_SHA is not the tip of main ($tip). Dispatch the deploy from main."
+            exit 1
+          else
+            tip_ci="$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?head_sha=$tip&event=push" --jq '.workflow_runs[0] | "\(.status)/\(.conclusion)"')"
+            if [ "$tip_ci" = "completed/success" ]; then
+              echo "::notice::main moved on to $tip and its CI is already green; deploying it instead of $RUN_SHA."
+              echo "sha=$tip" >> "$GITHUB_OUTPUT"
+              echo "current=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "::notice::main moved on to $tip (its CI: $tip_ci). Skipping $RUN_SHA: the tip deploys itself when its CI comes out green."
+              echo "current=false" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      # Every step below runs only when the tip step said so, and all of them use
+      # its sha: the checkout and the build, and DEPLOY_SHA for the server's
+      # fast-forward (scripts/deploy.sh), so the build and the code are one commit.
       - uses: actions/checkout@v4
+        if: steps.tip.outputs.current == 'true'
         with:
-          ref: ${{ env.DEPLOY_SHA }}
+          ref: ${{ steps.tip.outputs.sha }}
 
       - name: Setup Node
+        if: steps.tip.outputs.current == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
 
       - name: Build frontend assets
+        if: steps.tip.outputs.current == 'true'
+        env:
+          DEPLOY_SHA: ${{ steps.tip.outputs.sha }}
         run: |
+          test "$(git rev-parse HEAD)" = "$DEPLOY_SHA"
           npm ci
           npm run build
 
       - name: Setup SSH
+        if: steps.tip.outputs.current == 'true'
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.DEPLOY_KEY }}" > ~/.ssh/deploy_key
@@ -87,6 +104,7 @@ jobs:
       # fail the deploy and wait for a human to re-run it; now it retries, and
       # --partial means a retry resumes instead of starting the upload over.
       - name: Upload built assets
+        if: steps.tip.outputs.current == 'true'
         run: |
           for i in 1 2 3; do
             if rsync -avz --delete --partial \
@@ -104,6 +122,9 @@ jobs:
       # Same retry, same reason. Re-running deploy.sh is safe and is exactly what
       # a manual `gh run rerun --failed` does today, only without the wait.
       - name: Run server-side deploy script
+        if: steps.tip.outputs.current == 'true'
+        env:
+          DEPLOY_SHA: ${{ steps.tip.outputs.sha }}
         run: |
           for i in 1 2 3; do
             if ssh -i ~/.ssh/deploy_key -p "${{ secrets.DEPLOY_PORT }}" \

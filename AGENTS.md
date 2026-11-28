@@ -92,8 +92,11 @@ The full, reproducible deploy guide is [DEPLOYMENT.md](DEPLOYMENT.md). Key facts
   on every push/PR.
 - Deploy (`deploy.yml`, `concurrency: production`): a push to `main` runs CI, and
   only if CI comes out green does the deploy run, for exactly the commit CI tested
-  (and only while it is still the tip of `main`; a newer push deploys itself).
-  `scripts/deploy.sh` fast-forwards the server to that SHA (`git merge --ff-only`).
+  (and only while it is still the tip of `main`; if `main` moved on and the tip's
+  CI is already green, it deploys the tip instead, otherwise the tip deploys itself).
+  `scripts/deploy.sh` fast-forwards the server to that SHA (`git merge --ff-only`),
+  checks it before `artisan down` (an unknown SHA or a diverged tree fails with the
+  app still up) and brings the app back up if anything fails after (`trap`).
   A manual `gh workflow run deploy.yml` deploys the tip of `main` without waiting
   for CI — an explicit decision.
 
