@@ -1,18 +1,60 @@
 name: Deploy
 
+# A push to main runs CI; this workflow starts when CI finishes and deploys only
+# if it came out green. The deploy used to start on the push itself, in parallel
+# with CI, so a red CI still shipped. A manual dispatch stays possible: it is an
+# explicit decision and skips the CI gate on purpose.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
 concurrency: production
 
 jobs:
+  # Deploy the tip of main or nothing. Two quick pushes run two CIs at once; if
+  # the older one finishes last, its deploy would rsync its older public/build
+  # over the newer one while deploy.sh leaves the newer code in place (the
+  # fast-forward to an older SHA is a no-op), so old CSS/JS would serve new code.
+  # The newer commit has its own CI → deploy coming, so the older one steps aside.
+  tip:
+    name: Still the tip of main?
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    outputs:
+      current: ${{ steps.tip.outputs.current }}
+    steps:
+      - id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          tip="$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)"
+          if [ "$tip" = "$DEPLOY_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "::error::$DEPLOY_SHA is not the tip of main ($tip). Dispatch the deploy from main."
+            exit 1
+          else
+            echo "::notice::main moved on to $tip; its own CI run deploys it. Skipping $DEPLOY_SHA."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
   deploy:
     name: Build & deploy to production
+    needs: tip
+    if: needs.tip.outputs.current == 'true'
     runs-on: ubuntu-latest
+    env:
+      # Exactly the commit CI tested: the build below and the server's
+      # fast-forward (scripts/deploy.sh) both use it.
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -67,7 +109,7 @@ jobs:
             if ssh -i ~/.ssh/deploy_key -p "${{ secrets.DEPLOY_PORT }}" \
               -o ConnectTimeout=30 -o ServerAliveInterval=15 \
               "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" \
-              "cd ${{ secrets.DEPLOY_PATH }} && { [ -f scripts/deploy.sh ] || git pull origin main; } && NEXO_LEGAL_OPERATOR='${{ secrets.NEXO_LEGAL_OPERATOR }}' NEXO_LEGAL_CONTACT='${{ secrets.NEXO_LEGAL_CONTACT }}' bash scripts/deploy.sh"; then
+              "cd ${{ secrets.DEPLOY_PATH }} && { [ -f scripts/deploy.sh ] || git pull origin main; } && DEPLOY_SHA='$DEPLOY_SHA' NEXO_LEGAL_OPERATOR='${{ secrets.NEXO_LEGAL_OPERATOR }}' NEXO_LEGAL_CONTACT='${{ secrets.NEXO_LEGAL_CONTACT }}' bash scripts/deploy.sh"; then
               exit 0
             fi
             echo "deploy script attempt $i failed; retrying in $((i * 15))s"

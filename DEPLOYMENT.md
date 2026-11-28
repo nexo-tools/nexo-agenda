@@ -210,6 +210,9 @@ scp -r public/build USER@HOST:~/nexo-agenda/public/
 
 CI already builds assets on every push — you can also download the built
 `public/build` artifact from the GitHub Actions run instead of building locally.
+(Upstream, `.github/workflows/deploy.yml` automates this: after a green CI on
+`main` it builds, uploads `public/build/` and runs `scripts/deploy.sh` on the
+server for the tested commit; it can also be dispatched by hand.)
 
 > If your plan **does** have Node over SSH, just run `npm ci && npm run build`
 > on the server and skip the upload.

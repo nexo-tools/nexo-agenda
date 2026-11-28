@@ -5,7 +5,11 @@ cd "$(dirname "$0")/.."
 
 php artisan down --retry=30 || true
 
-git pull origin main
+# Deploy exactly the commit CI tested (DEPLOY_SHA, passed by deploy.yml), or the
+# tip of main when run by hand. --ff-only: a SHA older than HEAD is a no-op, never
+# a rollback, and a server tree that diverged from main fails loudly.
+git fetch origin main
+git merge --ff-only "${DEPLOY_SHA:-origin/main}"
 # --no-scripts: shared hosts often disable proc_open, which Composer
 # needs to run post-install scripts; we run package:discover directly.
 composer install --no-dev --optimize-autoloader --no-interaction --no-scripts

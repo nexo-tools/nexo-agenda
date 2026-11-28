@@ -90,6 +90,12 @@ The full, reproducible deploy guide is [DEPLOYMENT.md](DEPLOYMENT.md). Key facts
   `php artisan schedule:run` every minute.
 - CI (GitHub Actions) runs Pint + Larastan + translations `--check` + build + Pest
   on every push/PR.
+- Deploy (`deploy.yml`, `concurrency: production`): a push to `main` runs CI, and
+  only if CI comes out green does the deploy run, for exactly the commit CI tested
+  (and only while it is still the tip of `main`; a newer push deploys itself).
+  `scripts/deploy.sh` fast-forwards the server to that SHA (`git merge --ff-only`).
+  A manual `gh workflow run deploy.yml` deploys the tip of `main` without waiting
+  for CI — an explicit decision.
 
 ### Hostinger / LiteSpeed gotchas (learned in production, 2026-07-17→19)
 
